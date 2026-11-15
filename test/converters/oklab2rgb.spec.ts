@@ -35,6 +35,17 @@ describe('oklab2rgb', () => {
     expect(oklab2rgb(input)).toEqual(expected);
   });
 
+  it.each([
+    { input: { l: 0.5, a: 1e200, b: 0 }, expected: { r: 255, g: 0, b: 0 } },
+    { input: { l: 0.5, a: 0, b: 1e200 }, expected: { r: 0, g: 255, b: 0 } },
+    {
+      input: { l: 0.5, a: Number.MAX_VALUE, b: Number.MAX_VALUE },
+      expected: { r: 255, g: 255, b: 0 },
+    },
+  ])('should clip very large a/b in $input', ({ input, expected }) => {
+    expect(oklab2rgb(input)).toEqual(expected);
+  });
+
   it('should fail with invalid parameters', () => {
     // @ts-expect-error - input is required
     expect(() => oklab2rgb()).toThrow(MESSAGES.invalid);

@@ -1,6 +1,7 @@
 import { addAlpha, extractAlpha } from '~/modules/alpha';
 import { LMS_TO_LRGB, OKLAB_TO_CLMS } from '~/modules/constants';
 import { srgbGammaEncode } from '~/modules/gamma';
+import { limitOklabAxes } from '~/modules/linear-rgb';
 import { clamp, parseInput, round } from '~/modules/utils';
 
 import { ConverterParameters, LAB, RGB } from '~/types';
@@ -13,8 +14,9 @@ import { ConverterParameters, LAB, RGB } from '~/types';
  * @returns The RGB color object.
  */
 export default function oklab2rgb(input: ConverterParameters<LAB>, precision = 0): RGB {
-  const { l: L, a: A, b: B } = parseInput(input, 'oklab');
+  const { l: L, a: inputA, b: inputB } = parseInput(input, 'oklab');
   const alpha = extractAlpha(input);
+  const [A, B] = limitOklabAxes(inputA, inputB);
 
   const l = (OKLAB_TO_CLMS[0][0] * L + OKLAB_TO_CLMS[0][1] * A + OKLAB_TO_CLMS[0][2] * B) ** 3;
   const m = (OKLAB_TO_CLMS[1][0] * L + OKLAB_TO_CLMS[1][1] * A + OKLAB_TO_CLMS[1][2] * B) ** 3;

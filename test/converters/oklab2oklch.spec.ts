@@ -31,6 +31,16 @@ describe('oklab2oklch', () => {
   });
 
   it.each([
+    { input: { l: 0.5, a: 1e200, b: 0 }, expected: { l: 0.5, c: 1e200, h: 0 } },
+    {
+      input: { l: 0.5, a: Number.MAX_VALUE, b: Number.MAX_VALUE },
+      expected: { l: 0.5, c: Number.MAX_VALUE, h: 45 },
+    },
+  ])('should keep chroma finite for $input', ({ input, expected }) => {
+    expect(oklab2oklch(input)).toEqual(expected);
+  });
+
+  it.each([
     {
       input: Object.values(brightPink.oklab) as ColorTuple,
       expected: { l: 0.63269, c: 0.25404, h: 19.90218 },

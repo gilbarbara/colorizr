@@ -1,7 +1,7 @@
 import { MESSAGES, PRECISION } from '~/modules/constants';
 import { invariant } from '~/modules/invariant';
 import { resolveColor } from '~/modules/parsed-color';
-import { round } from '~/modules/utils';
+import { euclideanLength, round } from '~/modules/utils';
 import { isString } from '~/modules/validators';
 
 export const DELTA_E_JND = 0.02;
@@ -22,8 +22,5 @@ export default function deltaE(left: string, right: string, precision = PRECISIO
   const lab1 = resolveColor(left).oklab;
   const lab2 = resolveColor(right).oklab;
 
-  return round(
-    Math.sqrt((lab1.l - lab2.l) ** 2 + (lab1.a - lab2.a) ** 2 + (lab1.b - lab2.b) ** 2),
-    precision,
-  );
+  return round(euclideanLength(lab1.l - lab2.l, lab1.a - lab2.a, lab1.b - lab2.b), precision);
 }
