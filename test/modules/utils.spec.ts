@@ -1,4 +1,11 @@
-import { clamp, constrainDegrees, parseInput, restrictValues, round } from '~/modules/utils';
+import {
+  clamp,
+  constrainDegrees,
+  parseInput,
+  restrictValues,
+  round,
+  trimCSSWhitespace,
+} from '~/modules/utils';
 
 import { brightPink, green, orange, violet, yellow } from '../__fixtures__';
 
@@ -94,4 +101,24 @@ describe('round', () => {
       expect(round(input, precision, force)).toBe(expected);
     },
   );
+});
+
+describe('trimCSSWhitespace', () => {
+  it.each([
+    { input: ' \t\n\r\fred \t\n\r\f', expected: 'red' },
+    { input: 'red', expected: 'red' },
+    { input: ' \t\n', expected: '' },
+    { input: '', expected: '' },
+    { input: ' red ', expected: ' red ' },
+  ])('should trim $input to $expected', ({ input, expected }) => {
+    expect(trimCSSWhitespace(input)).toBe(expected);
+  });
+
+  it('should stay linear on a long inner whitespace run', () => {
+    const input = `a${' '.repeat(200_000)}b`;
+    const start = performance.now();
+
+    expect(trimCSSWhitespace(input)).toBe(input);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
 });
