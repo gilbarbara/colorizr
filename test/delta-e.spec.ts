@@ -56,6 +56,14 @@ describe('deltaE', () => {
     expect(decimals).toBeLessThanOrEqual(2);
   });
 
+  it('should stay finite when the squared distance overflows', () => {
+    const result = deltaE('oklab(0 0 -1e300)', '#fff');
+
+    expect(Number.isFinite(result)).toBe(true);
+    expect(result).toBeGreaterThan(1e299);
+    expect(deltaE('#000000', '#ffffff')).toBe(1);
+  });
+
   it('should fail with invalid inputs', () => {
     expect(() => deltaE('', '#fff')).toThrow(MESSAGES.left);
     expect(() => deltaE('#fff', '')).toThrow(MESSAGES.right);
