@@ -247,5 +247,9 @@ describe('parsed-color', () => {
 
       expect(result).toContain('/ 50%');
     });
+
+    it('should expand 3-digit hex before appending alpha', () => {
+      expect(resolveColor('#f00').toCSS({ alpha: 0.5 })).toBe('#ff000080');
+    });
   });
 });

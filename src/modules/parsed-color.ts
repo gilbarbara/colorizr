@@ -1,6 +1,11 @@
 import * as converters from '~/converters';
 import formatCSS, { FormatCSSOptions } from '~/format-css';
-import { convertAlphaToHex, extractAlphaFromHex, removeAlphaFromHex } from '~/modules/alpha';
+import {
+  addAlphaToHex,
+  convertAlphaToHex,
+  extractAlphaFromHex,
+  removeAlphaFromHex,
+} from '~/modules/alpha';
 import { parseColorString } from '~/modules/color-string';
 import { MESSAGES } from '~/modules/constants';
 import { invariant } from '~/modules/invariant';
@@ -126,7 +131,7 @@ class ParsedColorImpl implements ParsedColor {
       const hex = removeAlphaFromHex(this.hex);
 
       if (alpha !== undefined && alpha < 1) {
-        return `${hex}${convertAlphaToHex(alpha)}`;
+        return addAlphaToHex(hex, alpha);
       }
 
       return hex;
