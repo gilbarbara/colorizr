@@ -12,6 +12,7 @@ import invert from '~/invert';
 import lighten from '~/lighten';
 import luminance from '~/luminance';
 import mix, { MixOptions } from '~/mix';
+import { addAlpha } from '~/modules/alpha';
 import { MESSAGES } from '~/modules/constants';
 import { invariant } from '~/modules/invariant';
 import { resolveColor } from '~/modules/parsed-color';
@@ -42,15 +43,15 @@ export interface ColorizrOptions {
 export default class Colorizr {
   /** The alpha/opacity value (0-1). */
   public alpha: number;
-  /** The color as hex. Alpha below 1 is appended, except for hex input, whose alpha is only in `alpha`. */
+  /** The color as hex. Alpha below 1 is appended. */
   public hex: HEX;
-  /** The color as HSL. */
+  /** The color as HSL. Includes alpha when below 1. */
   public hsl: HSL;
-  /** The color as OkLab. */
+  /** The color as OkLab. Includes alpha when below 1. */
   public oklab: LAB;
-  /** The color as OkLCH. */
+  /** The color as OkLCH. Includes alpha when below 1. */
   public oklch: LCH;
-  /** The color as RGB. */
+  /** The color as RGB. Includes alpha when below 1. */
   public rgb: RGB;
   /** The output format used by the methods that return a color string. */
   public type: ColorType;
@@ -65,10 +66,10 @@ export default class Colorizr {
     const parsed = resolveColor(color);
 
     this.hex = parsed.hex;
-    this.hsl = parsed.hsl;
-    this.oklab = parsed.oklab;
-    this.oklch = parsed.oklch;
-    this.rgb = parsed.rgb;
+    this.hsl = addAlpha(parsed.hsl, parsed.alpha);
+    this.oklab = addAlpha(parsed.oklab, parsed.alpha);
+    this.oklch = addAlpha(parsed.oklch, parsed.alpha);
+    this.rgb = addAlpha(parsed.rgb, parsed.alpha);
 
     this.alpha = parsed.alpha;
     this.type = options.format ?? parsed.type;

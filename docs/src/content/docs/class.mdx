@@ -30,10 +30,10 @@ const d = new Colorizr('#ff0044', { format: 'oklch' });
 | Property | Type        | Description                                 |
 |----------|-------------|---------------------------------------------|
 | `hex`    | `HEX`       | Hex representation, with alpha when below 1 |
-| `hsl`    | `HSL`       | HSL object                                  |
-| `rgb`    | `RGB`       | RGB object                                  |
-| `oklab`  | `LAB`       | OkLab object                                |
-| `oklch`  | `LCH`       | OkLCH object                                |
+| `hsl`    | `HSL`       | HSL object, with alpha when below 1         |
+| `rgb`    | `RGB`       | RGB object, with alpha when below 1         |
+| `oklab`  | `LAB`       | OkLab object, with alpha when below 1       |
+| `oklch`  | `LCH`       | OkLCH object, with alpha when below 1       |
 | `alpha`  | `number`    | Alpha value (0-1)                           |
 | `type`   | `ColorType` | Current output format                       |
 
@@ -47,6 +47,11 @@ color.oklab;  // { l: 0.63269, a: 0.23887, b: 0.08648 }
 color.oklch;  // { l: 0.63269, c: 0.25404, h: 19.90224 }
 color.alpha;  // 1
 color.type;   // 'hex'
+
+const translucent = new Colorizr('rgb(255 0 68 / 50%)');
+
+translucent.hex;  // '#ff004480'
+translucent.rgb;  // { r: 255, g: 0, b: 68, alpha: 0.5 }
 ```
 
 ## Getters
