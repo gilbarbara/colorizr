@@ -166,4 +166,8 @@ describe('parseCSS', () => {
     expect(() => parseCSS('#1234567')).toThrow('invalid CSS string');
     expect(() => parseCSS('rgb(0 0 0 / 1e999)')).toThrow(MESSAGES.invalidRange);
   });
+
+  it('should read a zero percentage with a huge exponent as zero', () => {
+    expect(parseCSS('oklch(0e1000000000000000000000% 0 0)')).toEqual({ l: 0, c: 0, h: 0 });
+  });
 });
