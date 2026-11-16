@@ -38,6 +38,8 @@ isValidColor('#ff0044', 'rgb');      // false
 
 These functions check if a value matches a specific color model structure.
 
+`isHSL`, `isRGB`, `isLAB` and `isLCH` return `false` when a channel or alpha is a string, `null` or `NaN`.
+
 ### isHex
 
 ```typescript
