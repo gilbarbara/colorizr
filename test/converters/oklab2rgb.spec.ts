@@ -35,6 +35,14 @@ describe('oklab2rgb', () => {
     expect(oklab2rgb(input)).toEqual(expected);
   });
 
+  it.each([-1, 1.5, NaN])('should throw with precision %s', precision => {
+    expect(() => oklab2rgb(orange.oklab, precision)).toThrow(MESSAGES.precision);
+  });
+
+  it('should accept precision 0', () => {
+    expect(() => oklab2rgb(orange.oklab, 0)).not.toThrow();
+  });
+
   it.each([
     { input: { l: 0.5, a: 1e200, b: 0 }, expected: { r: 255, g: 0, b: 0 } },
     { input: { l: 0.5, a: 0, b: 1e200 }, expected: { r: 0, g: 255, b: 0 } },

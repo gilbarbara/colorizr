@@ -18,7 +18,7 @@ formatCSS(input: HSL | LAB | LCH | RGB | HEX, formatOrOptions?: ColorType | Form
 | input     | Color to format   | `ColorModel \| HEX` |         |
 | alpha     | Alpha value (0-1). Overrides the input's alpha | `number` | input's alpha |
 | format    | Output format     | `ColorType`         |         |
-| precision | Decimal precision | `number`            | **5**   |
+| precision | Significant digits, an integer of 1 or more. Throws otherwise | `number` | **5** |
 | separator | Value separator (rgb and hsl). With `', '`, alpha also follows a comma | `string` | **' '** |
 
 ```typescript
