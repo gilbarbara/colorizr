@@ -9,7 +9,7 @@ You can convert between all five color formats using the converters below.
 
 All converters accept either a color model object or a `[number, number, number]` tuple (except hex-source converters which require a hex string). Each function preserves alpha values.
 
-Pass `precision` as the second argument to round the output to that many decimal places. Without it, values aren't rounded (`0.6326860506565246`). The examples below use `5`.
+Converters to OkLab and OkLCH, plus `oklab2rgb` and `oklch2rgb`, take `precision` as the second argument to round the output to that many decimal places. It must be an integer of 0 or more, or the converter throws. Without it, converters to OkLab and OkLCH don't round (`0.6326860506565246`), and `oklab2rgb` and `oklch2rgb` default to `0`, returning integer channels. The examples below use `5`.
 
 ## From Hex
 
