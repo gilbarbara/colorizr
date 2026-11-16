@@ -69,6 +69,37 @@ describe('formatCSS', () => {
     });
   });
 
+  it('should round rgb and hsl channels to the precision', () => {
+    expect(formatCSS({ r: 255, g: 88.00944361065868, b: 67.466651796988 })).toBe(
+      'rgb(255 88.009 67.467)',
+    );
+    expect(formatCSS({ h: 6.571234567, s: 100, l: 63.2345678 })).toBe('hsl(6.5712 100% 63.235%)');
+    expect(formatCSS({ r: 255, g: 88.00944361065868, b: 0 }, { precision: 3 })).toBe(
+      'rgb(255 88 0)',
+    );
+  });
+
+  it('should keep channels intact at a precision too large to scale', () => {
+    expect(formatCSS({ r: 120, g: 10, b: 3 }, { format: 'rgb', precision: 400 })).toBe(
+      'rgb(120 10 3)',
+    );
+    expect(formatCSS({ h: 120, s: 50, l: 50 }, { format: 'hsl', precision: 310 })).toBe(
+      'hsl(120 50% 50%)',
+    );
+  });
+
+  it.each([18, 22, 25, 100, 300])('should not add float noise at precision %s', precision => {
+    for (let channel = 0; channel < 256; channel++) {
+      expect(formatCSS({ r: channel, g: channel, b: channel }, { format: 'rgb', precision })).toBe(
+        `rgb(${channel} ${channel} ${channel})`,
+      );
+    }
+
+    expect(formatCSS({ l: 0.5, c: 0.1, h: 10 }, { format: 'oklch', precision })).toBe(
+      'oklch(50% 0.1 10)',
+    );
+  });
+
   it('should throw with invalid input', () => {
     // @ts-expect-error - invalid color model shape
     expect(() => formatCSS({ r: 10, g: 10, s: 10 })).toThrow('invalid input');

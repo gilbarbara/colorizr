@@ -122,6 +122,11 @@ export function round(input: number, precision = 2, forcePrecision = true): numb
     return Number.isFinite(scaled) ? Math.round(scaled) / factor : input;
   }
 
+  // A double holds at most 17 significant digits, so rounding past them only adds float noise
+  if (precision > 17) {
+    return input;
+  }
+
   // Significant digits mode (matches color.js toPrecision behavior):
   // For |n| >= 1: N significant digits. For |n| < 1: N decimal places.
   const integer = Math.trunc(input);
@@ -135,7 +140,7 @@ export function round(input: number, precision = 2, forcePrecision = true): numb
 
   const result = Math.floor(input * factor + 0.5) / factor;
 
-  // The scaling overflows at the largest values and precisions, where there is nothing to round
+  // The scaling overflows at the largest values, where there is nothing to round
   return Number.isFinite(result) ? result : input;
 }
 
