@@ -20,7 +20,7 @@ export default function isValidColor(input: string, type?: ColorTypeInput): bool
     return false;
   }
 
-  if ('inRange' in result && (!result.strictSyntax || !result.inRange)) {
+  if (!result.strictSyntax || ('inRange' in result && !result.inRange)) {
     return false;
   }
 

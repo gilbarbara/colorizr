@@ -152,6 +152,14 @@ describe('parseCSS', () => {
     expect(() => parseCSS('rgb(255 0 0);')).toThrow('invalid CSS string');
   });
 
+  it('should accept non-CSS whitespace around and inside a value', () => {
+    expect(parseCSS('\u00a0red', 'hex')).toBe('#ff0000');
+    expect(parseCSS('#ff0000\u00a0', 'rgb')).toEqual({ r: 255, g: 0, b: 0 });
+    expect(parseCSS('\u00a0rgb(255 0 0)\u2003', 'hex')).toBe('#ff0000');
+    expect(parseCSS('rgb(255\u00a00\u00a00)', 'hex')).toBe('#ff0000');
+    expect(parseCSS(' \u00a0oklch(0.5 0.1 30) ')).toEqual({ l: 0.5, c: 0.1, h: 30 });
+  });
+
   it('should fail with invalid parameters', () => {
     // @ts-expect-error - input is required
     expect(() => parseCSS()).toThrow(MESSAGES.inputString);
