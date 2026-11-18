@@ -372,5 +372,7 @@ describe('Colorizr with invalid input', () => {
 
   it('should throw invalid input for an object that fails its type guard', () => {
     expect(() => new Colorizr({ l: 50, a: 0, b: 0 })).toThrow(MESSAGES.invalid);
+    // @ts-expect-error - missing channels
+    expect(() => new Colorizr({ r: 255 })).toThrow(MESSAGES.invalid);
   });
 });
