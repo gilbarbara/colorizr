@@ -55,6 +55,12 @@ describe('isHSL', () => {
     expect(isHSL({ h: 120, s: null, l: 50 })).toBe(false);
     expect(isHSL({ h: 120, s: 50, l: 50, alpha: '0.5' })).toBe(false);
   });
+
+  it('should reject objects missing a channel', () => {
+    expect(isHSL({ l: 50 })).toBe(false);
+    expect(isHSL({ h: 120, s: 50 })).toBe(false);
+    expect(isHSL({ h: 120, s: 50, alpha: 0.5 })).toBe(false);
+  });
 });
 
 describe('isLAB', () => {
@@ -77,6 +83,12 @@ describe('isLAB', () => {
     expect(isLAB({ l: '0.5', a: 0, b: 0 })).toBe(false);
     expect(isLAB({ l: null, a: 0, b: 0 })).toBe(false);
     expect(isLAB({ l: 0.5, a: 0, b: 0, alpha: '0.5' })).toBe(false);
+  });
+
+  it('should reject objects missing a channel', () => {
+    expect(isLAB({ l: 0.5 })).toBe(false);
+    expect(isLAB({ l: 0.5, a: 0 })).toBe(false);
+    expect(isLAB({ a: 0, b: 0, alpha: 0.5 })).toBe(false);
   });
 });
 
@@ -101,6 +113,12 @@ describe('isLHC', () => {
     expect(isLCH({ l: '0.5', c: 0.1, h: 30 })).toBe(false);
     expect(isLCH({ l: 0.5, c: 0.1, h: '30' })).toBe(false);
     expect(isLCH({ l: 0.5, c: 0.1, h: 30, alpha: null })).toBe(false);
+  });
+
+  it('should reject objects missing a channel', () => {
+    expect(isLCH({ l: 0.5 })).toBe(false);
+    expect(isLCH({ l: 0.5, c: 0.1 })).toBe(false);
+    expect(isLCH({ c: 0.1, h: 30, alpha: 0.5 })).toBe(false);
   });
 });
 
@@ -164,5 +182,12 @@ describe('isRGB', () => {
     expect(isRGB({ r: '255', g: 0, b: 0 })).toBe(false);
     expect(isRGB({ r: 255, g: null, b: 0 })).toBe(false);
     expect(isRGB({ r: 255, g: 0, b: 0, alpha: '0.5' })).toBe(false);
+  });
+
+  it('should reject objects missing a channel', () => {
+    expect(isRGB({ r: 255 })).toBe(false);
+    expect(isRGB({ r: 255, g: 0 })).toBe(false);
+    expect(isRGB({ g: 0, b: 0, alpha: 0.5 })).toBe(false);
+    expect(isRGB({ alpha: 0.5 })).toBe(false);
   });
 });

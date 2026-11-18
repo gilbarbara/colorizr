@@ -1,9 +1,16 @@
 import { COLOR_KEYS } from '~/modules/constants';
 import { CSSColor, cssColors } from '~/modules/css-colors';
 
-import { ColorModel, HEX, HSL, LAB, LCH, RGB } from '~/types';
+import { ColorModel, ColorModelKey, HEX, HSL, LAB, LCH, RGB } from '~/types';
 
 const hexRegex = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
+
+/**
+ * Check if an object has every channel key of a color model (alpha stays optional).
+ */
+function hasChannels(input: Record<string, unknown>, model: ColorModelKey): boolean {
+  return COLOR_KEYS[model].every(key => key in input);
+}
 
 /**
  * Check if a color-function regex match has all six entries:
@@ -38,7 +45,7 @@ export function isHSL(input: unknown): input is HSL {
   const entries = Object.entries(input);
 
   return (
-    !!entries.length &&
+    hasChannels(input, 'hsl') &&
     entries.every(([key, value]) => {
       if (key === 'h') {
         return isNumberInRange(value, 0, 360);
@@ -65,7 +72,7 @@ export function isLAB(input: unknown): input is LAB {
   const entries = Object.entries(input);
 
   return (
-    !!entries.length &&
+    hasChannels(input, 'oklab') &&
     entries.every(([key, value]) => {
       if (key === 'l') {
         return isNumberInRange(value, 0, 1);
@@ -92,7 +99,7 @@ export function isLCH(input: unknown): input is LCH {
   const entries = Object.entries(input);
 
   return (
-    !!entries.length &&
+    hasChannels(input, 'oklch') &&
     entries.every(([key, value]) => {
       if (key === 'l') {
         return isNumberInRange(value, 0, 1);
@@ -168,7 +175,7 @@ export function isRGB(input: unknown): input is RGB {
   const entries = Object.entries(input);
 
   return (
-    !!entries.length &&
+    hasChannels(input, 'rgb') &&
     entries.every(([key, value]) => {
       if (key === 'alpha') {
         return isNumberInRange(value, 0, 1);
