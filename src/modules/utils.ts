@@ -146,7 +146,7 @@ export function round(input: number, precision = 2, forcePrecision = true): numb
 
 /**
  * Remove leading and trailing CSS whitespace (space, tab, newline, carriage return, form feed).
- * Unlike String.prototype.trim, other Unicode spaces are kept, so they still fail to parse.
+ * Unlike String.prototype.trim, other Unicode spaces are kept, so a value padded with them can be told apart from valid CSS.
  */
 export function trimCSSWhitespace(input: string): string {
   // Index scan: an end-anchored whitespace regex is quadratic on long inner runs
