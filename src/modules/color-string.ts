@@ -56,16 +56,18 @@ const rangeGuards: Record<ColorModelKey, (input: unknown) => boolean> = {
   rgb: isRGB,
 };
 
-export type ColorString =
+export type ColorString = {
+  /** Whether the string follows the CSS Color 4 syntax (the parser also accepts looser forms) */
+  strictSyntax: boolean;
+} & (
   | { hex: HEX; type: 'hex' | 'named' }
   | {
       /** Whether every value, as written, is within the range of its type guard */
       inRange: boolean;
       parts: ExtractColorPartsReturn;
-      /** Whether the string follows the CSS Color 4 syntax (the parser also accepts looser forms) */
-      strictSyntax: boolean;
       type: ColorModelKey;
-    };
+    }
+);
 
 export type ExtractColorPartsReturn = {
   alpha?: number;
@@ -305,18 +307,29 @@ export function normalizeColorParts(parts: ExtractColorPartsReturn): ExtractColo
 export function parseColorString(input: string): ColorString {
   invariant(isString(input), MESSAGES.inputString);
 
-  const value = trimCSSWhitespace(input);
+  // Parsing trims any whitespace (a pasted non-breaking space has one meaning);
+  // CSS allows only CSS whitespace around a value, so anything else is not strict syntax
+  const value = input.trim();
+  const cssTrimmed = trimCSSWhitespace(input) === value;
 
   if (isNamedColor(value)) {
-    return { type: 'named', hex: cssColors[value.toLowerCase() as CSSColor] as HEX };
+    return {
+      type: 'named',
+      hex: cssColors[value.toLowerCase() as CSSColor] as HEX,
+      strictSyntax: cssTrimmed,
+    };
   }
 
   if (isHex(value)) {
     // #rgba becomes #rrggbbaa, so stripping and re-appending a 2-digit alpha keeps it valid
-    return { type: 'hex', hex: value.length === 5 ? formatHex(value) : value };
+    return {
+      type: 'hex',
+      hex: value.length === 5 ? formatHex(value) : value,
+      strictSyntax: cssTrimmed,
+    };
   }
 
   const { inRange, parts, strictSyntax } = parseColorFunction(value);
 
-  return { type: parts.model, parts, inRange, strictSyntax };
+  return { type: parts.model, parts, inRange, strictSyntax: cssTrimmed && strictSyntax };
 }

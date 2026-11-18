@@ -46,7 +46,11 @@ describe('isValidColor', () => {
     { input: ' #ff0000', expected: true },
     { input: '\tred\n', expected: true },
     { input: '\r\n hsl(0 50% 50%) \f', expected: true },
+    // Non-CSS whitespace around a value is not valid CSS (parsing still accepts it)
     { input: '\u00a0red', expected: false },
+    { input: '#ff0000\u00a0', expected: false },
+    { input: '\u2003rgb(1 2 3)', expected: false },
+    { input: ' \u00a0hsl(0 50% 50%) ', expected: false },
     { input: 'foo rgb(1 2 3) bar', expected: false },
     { input: 'notrgb(1 2 3)', expected: false },
     { input: 'background: hsl(0 50% 50%)', expected: false },
