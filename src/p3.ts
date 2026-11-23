@@ -2,9 +2,9 @@ import { oklch2oklab } from '~/converters';
 import { GAMUT_EPSILON, MESSAGES, PRECISION } from '~/modules/constants';
 import { invariant } from '~/modules/invariant';
 import { isInGamut, oklabToLinearP3 } from '~/modules/linear-rgb';
+import { resolveColor } from '~/modules/parsed-color';
 import { round } from '~/modules/utils';
-import { isNumberInRange, isString } from '~/modules/validators';
-import parseCSS from '~/parse-css';
+import { isNumberInRange, isPrecision, isString } from '~/modules/validators';
 
 import { LCH } from '~/types';
 
@@ -16,7 +16,8 @@ import { LCH } from '~/types';
  * @returns The maximum chroma value within P3 gamut.
  */
 export function getP3MaxChroma(input: string | LCH, precision = PRECISION): number {
-  const { l, h } = isString(input) ? parseCSS(input, 'oklch') : input;
+  invariant(isPrecision(precision, 0), MESSAGES.precision);
+  const { l, h } = isString(input) ? resolveColor(input).oklch : input;
 
   invariant(isNumberInRange(l, 0, 1), MESSAGES.lightnessRange);
   invariant(isNumberInRange(h, 0, 360), MESSAGES.hueRange);
@@ -49,7 +50,7 @@ export function getP3MaxChroma(input: string | LCH, precision = PRECISION): numb
  * @returns The OkLCH color string with maximum chroma.
  */
 export function getP3MaxColor(input: string | LCH): string {
-  const lch = isString(input) ? parseCSS(input, 'oklch') : input;
+  const lch = isString(input) ? resolveColor(input).oklch : input;
 
   return `oklch(${round(lch.l, PRECISION, false)} ${getP3MaxChroma(lch)} ${round(lch.h, PRECISION, false)})`;
 }

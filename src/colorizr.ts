@@ -12,6 +12,7 @@ import invert from '~/invert';
 import lighten from '~/lighten';
 import luminance from '~/luminance';
 import mix, { MixOptions } from '~/mix';
+import { addAlpha } from '~/modules/alpha';
 import { MESSAGES } from '~/modules/constants';
 import { invariant } from '~/modules/invariant';
 import { resolveColor } from '~/modules/parsed-color';
@@ -25,6 +26,7 @@ import transparentize from '~/transparentize';
 
 import { Analysis, ColorModel, ColorType, HEX, HSL, LAB, LCH, RGB } from '~/types';
 
+/** Options for the `Colorizr` class. */
 export interface ColorizrOptions {
   /**
    * Output color format.
@@ -34,26 +36,40 @@ export interface ColorizrOptions {
   format?: ColorType;
 }
 
+/**
+ * A color with conversion, manipulation, analysis, and formatting methods.
+ * Methods return new values and leave the instance unchanged.
+ */
 export default class Colorizr {
   /** The alpha/opacity value (0-1). */
   public alpha: number;
+  /** The color as hex. Alpha below 1 is appended. */
   public hex: HEX;
+  /** The color as HSL. Includes alpha when below 1. */
   public hsl: HSL;
+  /** The color as OkLab. Includes alpha when below 1. */
   public oklab: LAB;
+  /** The color as OkLCH. Includes alpha when below 1. */
   public oklch: LCH;
+  /** The color as RGB. Includes alpha when below 1. */
   public rgb: RGB;
+  /** The output format used by the methods that return a color string. */
   public type: ColorType;
 
+  /**
+   * @param color - A CSS color string or a color object (HSL, RGB, OkLab, or OkLCH).
+   * @param options - Output format; defaults to the input's format.
+   */
   constructor(color: string | ColorModel, options: ColorizrOptions = {}) {
     invariant(!!color, MESSAGES.colorRequired);
 
     const parsed = resolveColor(color);
 
     this.hex = parsed.hex;
-    this.hsl = parsed.hsl;
-    this.oklab = parsed.oklab;
-    this.oklch = parsed.oklch;
-    this.rgb = parsed.rgb;
+    this.hsl = addAlpha(parsed.hsl, parsed.alpha);
+    this.oklab = addAlpha(parsed.oklab, parsed.alpha);
+    this.oklch = addAlpha(parsed.oklch, parsed.alpha);
+    this.rgb = addAlpha(parsed.rgb, parsed.alpha);
 
     this.alpha = parsed.alpha;
     this.type = options.format ?? parsed.type;

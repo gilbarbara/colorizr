@@ -30,14 +30,18 @@ export function constrainDegrees(input: number, amount: number): number {
 }
 
 /**
- * Normalize OkLab/OkLCH lightness from percentage (0-100) to 0-1 range.
+ * Get the Euclidean length of a vector, staying finite when its squares overflow.
+ *
+ * @param components - The vector components.
+ * @returns The length.
  */
-export function normalizeOkLightness<T extends { l: number }>(color: T): T {
-  if (color.l > 1) {
-    return { ...color, l: parseFloat((color.l / 100).toPrecision(15)) };
-  }
+export function euclideanLength(...components: number[]): number {
+  const squared = components.reduce((sum, value) => sum + value ** 2, 0);
 
-  return color;
+  // sqrt keeps exact output for normal values, where hypot can differ in the last digit
+  return Number.isFinite(squared)
+    ? Math.sqrt(squared)
+    : Math.min(Math.hypot(...components), Number.MAX_VALUE);
 }
 
 /**
@@ -112,8 +116,15 @@ export function round(input: number, precision = 2, forcePrecision = true): numb
 
   if (forcePrecision) {
     const factor = 10 ** precision;
+    const scaled = input * factor;
 
-    return Math.round(input * factor) / factor;
+    // A value this large has no decimals to round, and scaling it would overflow to Infinity
+    return Number.isFinite(scaled) ? Math.round(scaled) / factor : input;
+  }
+
+  // A double holds at most 17 significant digits, so rounding past them only adds float noise
+  if (precision > 17) {
+    return input;
   }
 
   // Significant digits mode (matches color.js toPrecision behavior):
@@ -127,7 +138,31 @@ export function round(input: number, precision = 2, forcePrecision = true): numb
 
   const factor = 10 ** (precision - digits);
 
-  return Math.floor(input * factor + 0.5) / factor;
+  const result = Math.floor(input * factor + 0.5) / factor;
+
+  // The scaling overflows at the largest values, where there is nothing to round
+  return Number.isFinite(result) ? result : input;
+}
+
+/**
+ * Remove leading and trailing CSS whitespace (space, tab, newline, carriage return, form feed).
+ * Unlike String.prototype.trim, other Unicode spaces are kept, so a value padded with them can be told apart from valid CSS.
+ */
+export function trimCSSWhitespace(input: string): string {
+  // Index scan: an end-anchored whitespace regex is quadratic on long inner runs
+  const whitespace = ' \t\n\r\f';
+  let start = 0;
+  let end = input.length;
+
+  while (start < end && whitespace.includes(input[start])) {
+    start++;
+  }
+
+  while (end > start && whitespace.includes(input[end - 1])) {
+    end--;
+  }
+
+  return input.slice(start, end);
 }
 
 /**

@@ -7,7 +7,7 @@ import LiveExample from '../../components/LiveExample';
 
 ## getP3MaxChroma
 
-Get the maximum chroma value within the P3 gamut for a given lightness and hue.
+Get the maximum chroma value within the P3 gamut for a given lightness and hue. Out-of-range strings throw `color value out of range`. Pass them through `parseCSS(input, 'oklch')` first to resolve them.
 
 ```typescript
 getP3MaxChroma(input: string | LCH, precision?: number): number
@@ -24,7 +24,7 @@ getP3MaxChroma('#00ff44'); // 0.30921
 
 ## getP3MaxColor
 
-Get the OkLCH color string with the maximum P3 chroma for a given lightness and hue.
+Get the OkLCH color string with the maximum P3 chroma for a given lightness and hue. Out-of-range strings throw `color value out of range`. Pass them through `parseCSS(input, 'oklch')` first to resolve them.
 
 ```typescript
 getP3MaxColor(input: string | LCH): string
@@ -41,7 +41,7 @@ getP3MaxColor('#00ff44'); // 'oklch(0.86876 0.30921 144.66)'
 
 ## toGamut
 
-Map a color into the sRGB gamut by progressively reducing chroma in OkLCH space. Useful when working with wide-gamut colors that need to display correctly on standard screens.
+Map a color into the sRGB gamut with the CSS Color 4 gamut mapping algorithm: reduce chroma in OkLCH until clipping the color changes it by less than a just noticeable difference (Delta E OK 0.02), then clip it. Lightness and hue can shift slightly. Useful when working with wide-gamut colors that need to display correctly on standard screens.
 
 ```typescript
 toGamut(input: string, format?: ColorType): string
@@ -56,7 +56,7 @@ toGamut(input: string, format?: ColorType): string
 import { toGamut } from 'colorizr';
 
 // An out-of-gamut OkLCH color mapped to sRGB
-toGamut('oklch(0.7 0.4 150)'); // 'oklch(70% 0.19278 150)'
+toGamut('oklch(0.7 0.4 150)'); // 'oklch(70.914% 0.21039 147.06)'
 
 // Already in-gamut colors pass through unchanged
 toGamut('#ff0044'); // '#ff0044'

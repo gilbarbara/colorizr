@@ -1,6 +1,7 @@
 import Colorizr from '~/colorizr';
 import { ColorModel, ColorType } from '~/index';
 import { addAlpha } from '~/modules/alpha';
+import { MESSAGES } from '~/modules/constants';
 import { resolveColor } from '~/modules/parsed-color';
 import { isString } from '~/modules/validators';
 
@@ -58,6 +59,14 @@ describe.each([
     title: 'RGB String',
     type: 'rgb',
   },
+  {
+    alpha: 0.5,
+    color: yellow,
+    input: yellow.rgbString,
+    readableColor: '#000000',
+    title: 'RGB String with alpha',
+    type: 'rgb',
+  },
 ] as Array<Item>)(
   `Colorizr with $title`,
   ({ color, input, alpha, readableColor, type, format }) => {
@@ -89,11 +98,11 @@ describe.each([
     describe('initialization', () => {
       it('should create a proper instance', () => {
         expect(colorizr).toBeInstanceOf(Colorizr);
-        expect(colorizr.hex).toBe(hex);
-        expect(colorizr.hsl).toEqual(hsl);
-        expect(colorizr.rgb).toEqual(rgb);
-        expect(colorizr.oklab).toEqual(oklab);
-        expect(colorizr.oklch).toEqual(oklch);
+        expect(colorizr.hex).toBe(hexCSS);
+        expect(colorizr.hsl).toEqual(addAlpha(hsl, alpha));
+        expect(colorizr.rgb).toEqual(addAlpha(rgb, alpha));
+        expect(colorizr.oklab).toEqual(addAlpha(oklab, alpha));
+        expect(colorizr.oklch).toEqual(addAlpha(oklch, alpha));
       });
     });
 
@@ -311,6 +320,41 @@ describe.each([
   },
 );
 
+describe('Colorizr color fields', () => {
+  it.each([
+    { input: '#ff004480' },
+    { input: 'rgb(255 0 68 / 50%)' },
+    { input: 'hsl(344 100% 50% / 50%)' },
+    { input: 'oklch(0.63 0.25 20 / 50%)' },
+    { input: 'oklab(0.63 0.23 0.08 / 50%)' },
+    { input: { r: 255, g: 0, b: 68, alpha: 0.5 } },
+    { input: { h: 344, s: 100, l: 50, alpha: 0.5 } },
+    { input: { l: 0.63, a: 0.23, b: 0.08, alpha: 0.5 } },
+    { input: { l: 0.63, c: 0.25, h: 20, alpha: 0.5 } },
+  ])('should carry the alpha of $input', ({ input }) => {
+    const colorizr = new Colorizr(input);
+
+    expect(colorizr.alpha).toBe(0.5);
+    expect(colorizr.hex.endsWith('80')).toBe(true);
+    expect(colorizr.hsl.alpha).toBe(0.5);
+    expect(colorizr.oklab.alpha).toBe(0.5);
+    expect(colorizr.oklch.alpha).toBe(0.5);
+    expect(colorizr.rgb.alpha).toBe(0.5);
+  });
+
+  it.each([{ input: '#ff0044' }, { input: 'rgb(255 0 68)' }, { input: { r: 255, g: 0, b: 68 } }])(
+    'should have no alpha key for the opaque $input',
+    ({ input }) => {
+      const colorizr = new Colorizr(input);
+
+      expect(colorizr.hsl).not.toHaveProperty('alpha');
+      expect(colorizr.oklab).not.toHaveProperty('alpha');
+      expect(colorizr.oklch).not.toHaveProperty('alpha');
+      expect(colorizr.rgb).not.toHaveProperty('alpha');
+    },
+  );
+});
+
 describe('Colorizr with invalid input', () => {
   it.each([
     { input: undefined },
@@ -324,5 +368,11 @@ describe('Colorizr with invalid input', () => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const _colorizr = new Colorizr(input);
     }).toThrow();
+  });
+
+  it('should throw invalid input for an object that fails its type guard', () => {
+    expect(() => new Colorizr({ l: 50, a: 0, b: 0 })).toThrow(MESSAGES.invalid);
+    // @ts-expect-error - missing channels
+    expect(() => new Colorizr({ r: 255 })).toThrow(MESSAGES.invalid);
   });
 });
