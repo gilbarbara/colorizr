@@ -1,7 +1,24 @@
 import { MESSAGES } from '~/modules/constants';
 import { getP3MaxChroma, getP3MaxColor } from '~/p3';
+import parseCSS from '~/parse-css';
 
 import { brightPink, green, orange, violet, yellow } from './__fixtures__';
+
+describe.each([
+  { name: 'getP3MaxChroma', fn: getP3MaxChroma },
+  { name: 'getP3MaxColor', fn: getP3MaxColor },
+])('$name with out-of-range strings', ({ fn }) => {
+  it.each(['rgb(300 0 0)', 'oklch(1.5 0.1 30)', 'oklch(2 .1 400)', 'hsl(400 50% 50%)'])(
+    'should throw on %s',
+    input => {
+      expect(() => fn(input)).toThrow(MESSAGES.invalidRange);
+    },
+  );
+
+  it('should accept a string resolved with parseCSS first', () => {
+    expect(() => fn(parseCSS('rgb(300 0 0)', 'oklch'))).not.toThrow();
+  });
+});
 
 describe('getP3MaxChroma', () => {
   it.each([

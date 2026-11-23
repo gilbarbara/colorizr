@@ -88,12 +88,12 @@
     {
       "name": "commonjs",
       "path": "./dist/index.js",
-      "limit": "12 kB"
+      "limit": "12.5 kB"
     },
     {
       "name": "esm",
       "path": "./dist/index.mjs",
-      "limit": "12 kB"
+      "limit": "12.5 kB"
     }
   ]
 }
