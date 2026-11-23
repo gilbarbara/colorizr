@@ -7,7 +7,7 @@ import LiveExample from '../../components/LiveExample';
 
 ## getP3MaxChroma
 
-Get the maximum chroma value within the P3 gamut for a given lightness and hue.
+Get the maximum chroma value within the P3 gamut for a given lightness and hue. Out-of-range strings throw `color value out of range`. Pass them through `parseCSS(input, 'oklch')` first to resolve them.
 
 ```typescript
 getP3MaxChroma(input: string | LCH, precision?: number): number
@@ -24,7 +24,7 @@ getP3MaxChroma('#00ff44'); // 0.30921
 
 ## getP3MaxColor
 
-Get the OkLCH color string with the maximum P3 chroma for a given lightness and hue.
+Get the OkLCH color string with the maximum P3 chroma for a given lightness and hue. Out-of-range strings throw `color value out of range`. Pass them through `parseCSS(input, 'oklch')` first to resolve them.
 
 ```typescript
 getP3MaxColor(input: string | LCH): string
