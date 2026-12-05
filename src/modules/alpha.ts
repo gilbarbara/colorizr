@@ -79,7 +79,7 @@ export function extractAlpha<T extends ColorModel>(
  * @returns The alpha value (0-1), defaults to 1 if no alpha present.
  */
 export function extractAlphaFromHex(input: string): number {
-  invariant(isHex(input), MESSAGES.inputString);
+  invariant(isHex(input), MESSAGES.inputHex);
 
   // Expand #rgba to #rrggbbaa so the alpha is always at the same position
   const alpha = formatHex(input).substring(7, 9);
