@@ -169,6 +169,10 @@ describe('extractAlphaFromHex', () => {
     expect(extractAlphaFromHex('#ff0000e6')).toBe(0.9);
     expect(extractAlphaFromHex('#ff000088')).toBe(0.533);
   });
+
+  it.each(['red', ' #f00 ', 'rgb(255 0 0)'])('should throw for non-hex input %j', input => {
+    expect(() => extractAlphaFromHex(input)).toThrow(MESSAGES.inputHex);
+  });
 });
 
 describe('removeAlphaFromHex', () => {
