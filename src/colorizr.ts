@@ -210,7 +210,7 @@ export default class Colorizr {
    * Format the color to a specific type.
    *
    * @param type - The color format to convert to.
-   * @param precision - The decimal precision for the output.
+   * @param precision - Significant digits; values below 1 use decimal places. An integer of 1 or more.
    * @returns The formatted color string.
    */
   public format(type: ColorType, precision?: number): string {
