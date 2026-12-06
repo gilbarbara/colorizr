@@ -3,7 +3,7 @@ import hsl2hex from '~/converters/hsl2hex';
 import { MESSAGES, MONOCHROMATIC_LIGHTNESS_MAX } from '~/modules/constants';
 import { invariant } from '~/modules/invariant';
 import { resolveColor } from '~/modules/parsed-color';
-import { isPlainObject, isString } from '~/modules/validators';
+import { isNumberInRange, isPlainObject, isString } from '~/modules/validators';
 import rotate from '~/rotate';
 
 import { ColorType, HEX } from '~/types';
@@ -18,6 +18,7 @@ export interface PaletteOptions {
   format?: ColorType;
   /**
    * Adjusts the lightness of the base color before generating the palette.
+   * Ignored when `monochromatic` is set.
    *
    * Value should be between 0 and 100.
    */
@@ -30,12 +31,13 @@ export interface PaletteOptions {
   monochromatic?: boolean;
   /**
    * Adjusts the saturation of the base color before generating the palette.
+   * Ignored when `monochromatic` is set.
    *
    * Value should be between 0 and 100.
    */
   saturation?: number;
   /**
-   * The number of colors to generate in the palette.
+   * The number of colors to generate in the palette, rounded to a whole number.
    *
    * Minimum value is 2.
    * @default 6
@@ -62,9 +64,18 @@ export default function palette(
 
   invariant(isPlainObject(options), MESSAGES.options);
 
-  const { format, lightness, monochromatic, saturation, size = 6 } = options;
+  const { format, lightness, monochromatic, saturation, size: sizeOption = 6 } = options;
+  const size = Math.round(sizeOption);
 
   invariant(size >= 2, MESSAGES.paletteSize);
+  invariant(
+    lightness === undefined || isNumberInRange(lightness, 0, 100),
+    MESSAGES.lightnessPercent,
+  );
+  invariant(
+    saturation === undefined || isNumberInRange(saturation, 0, 100),
+    MESSAGES.saturationPercent,
+  );
 
   const parsed = resolveColor(input);
   const { hsl } = parsed;

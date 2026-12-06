@@ -14,10 +14,10 @@ palette(input: string, formatOrOptions?: ColorType | PaletteOptions): string[]
 | Parameter     | Description                      | Type        | Default   |
 |---------------|----------------------------------|-------------|-----------|
 | format        | Output format                    | `ColorType` |           |
-| lightness     | Lightness adjustment (0-100)     | `number`    |           |
+| lightness     | Lightness adjustment (0-100). Ignored when `monochromatic` is set | `number`    |           |
 | monochromatic | Generate a monochromatic palette | `boolean`   | **false** |
-| saturation    | Saturation adjustment (0-100)    | `number`    |           |
-| size          | Number of colors to generate     | `number`    | **6**     |
+| saturation    | Saturation adjustment (0-100). Ignored when `monochromatic` is set | `number`    |           |
+| size          | Number of colors to generate, rounded to a whole number | `number`    | **6**     |
 
 ## Basic Usage
 
