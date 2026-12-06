@@ -6,6 +6,7 @@ import { CSSColor, cssColors } from '~/modules/css-colors';
 import { invariant } from '~/modules/invariant';
 import { clamp, restrictValues, round } from '~/modules/utils';
 import {
+  isColorType,
   isHex,
   isHSL,
   isLAB,
@@ -113,7 +114,9 @@ export default function formatCSS<T extends ColorValue>(
     separator: baseSeparator = ' ',
   } = isString(formatOrOptions, false) ? { format: formatOrOptions } : (formatOrOptions ?? {});
 
-  const colorFormat = format || getColorModel(input);
+  invariant(format === undefined || isColorType(format), MESSAGES.format);
+
+  const colorFormat = format ?? getColorModel(input);
 
   invariant(alpha === undefined || isNumberInRange(alpha, 0, 1), MESSAGES.alpha);
   // Significant digits: 0 rounds every channel away
