@@ -99,6 +99,7 @@ export const MESSAGES = {
   invalidModel: 'invalid model',
   invalidRange: 'color value out of range',
   left: 'left is required and must be a string',
+  lightnessPercent: 'lightness must be a number between 0 and 100',
   lightnessRange: 'lightness must be a number between 0 and 1',
   lock: 'lock must be one of the step keys',
   mode: 'mode must be one of light, dark, reversed',
@@ -107,6 +108,7 @@ export const MESSAGES = {
   precisionCSS: 'precision must be an integer of 1 or more',
   paletteSize: 'palette size must be at least 2',
   ratioRange: 'ratio must be a number between 0 and 1',
+  saturationPercent: 'saturation must be a number between 0 and 100',
   scheme:
     'scheme must be one of analogous, complementary, rectangle, split, split-complementary, square, tetradic, triadic',
   right: 'right is required and must be a string',

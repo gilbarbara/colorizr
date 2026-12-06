@@ -20,6 +20,35 @@ describe('palette', () => {
     expect(palette(brightPink.hex, 'oklch')).toEqual(palette(brightPink.hex, { format: 'oklch' }));
   });
 
+  it.each([
+    { size: 2.5, expected: 3 },
+    { size: 7.4, expected: 7 },
+    { size: 1.5, expected: 2 },
+  ])('should round size $size to $expected colors', ({ size, expected }) => {
+    expect(palette(brightPink.hex, { size })).toHaveLength(expected);
+    expect(palette(brightPink.hex, { size, monochromatic: true })).toHaveLength(expected);
+  });
+
+  it('should match the rounded size exactly', () => {
+    expect(palette(brightPink.hex, { size: 2.5, monochromatic: true })).toEqual(
+      palette(brightPink.hex, { size: 3, monochromatic: true }),
+    );
+  });
+
+  it.each([1.4, 0, NaN])('should throw for size %s', size => {
+    expect(() => palette(brightPink.hex, { size })).toThrow(MESSAGES.paletteSize);
+  });
+
+  it.each([150, -10, NaN, '50'])('should throw for lightness %j', lightness => {
+    // @ts-expect-error - invalid lightness
+    expect(() => palette(brightPink.hex, { lightness })).toThrow(MESSAGES.lightnessPercent);
+  });
+
+  it.each([150, -10, NaN, '50'])('should throw for saturation %j', saturation => {
+    // @ts-expect-error - invalid saturation
+    expect(() => palette(brightPink.hex, { saturation })).toThrow(MESSAGES.saturationPercent);
+  });
+
   it('should fail with invalid parameters', () => {
     // @ts-expect-error - invalid parameters
     expect(() => palette([])).toThrow(MESSAGES.inputString);
