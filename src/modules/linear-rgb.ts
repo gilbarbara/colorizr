@@ -16,14 +16,16 @@ function multiplyMatrix(matrix: number[][], vector: ColorTuple): ColorTuple {
 
 /**
  * Check if a linear RGB color is inside its gamut: every channel within 0-1,
- * with a `GAMUT_EPSILON` tolerance for floating-point error.
+ * with a tolerance for floating-point error.
  * Works for any RGB space, such as linear sRGB or linear Display P3.
  *
  * @param color - The linear RGB channels.
+ * @param epsilon - The tolerance on each side of the range (default: `GAMUT_EPSILON`).
+ *   Use 0 to find the gamut boundary: near black, linear values are tiny, so any tolerance admits extra chroma.
  * @returns True if every channel is in range.
  */
-export function isInGamut(color: ColorTuple): boolean {
-  return color.every(component => component >= 0 - GAMUT_EPSILON && component <= 1 + GAMUT_EPSILON);
+export function isInGamut(color: ColorTuple, epsilon = GAMUT_EPSILON): boolean {
+  return color.every(component => component >= 0 - epsilon && component <= 1 + epsilon);
 }
 
 /**

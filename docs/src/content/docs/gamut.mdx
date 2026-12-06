@@ -7,7 +7,7 @@ import LiveExample from '../../components/LiveExample';
 
 ## getP3MaxChroma
 
-Get the maximum chroma value within the P3 gamut for a given lightness and hue. Out-of-range strings throw `color value out of range`. Pass them through `parseCSS(input, 'oklch')` first to resolve them.
+Get the maximum chroma value within the P3 gamut for a given lightness and hue. An achromatic color string (chroma below 0.0001) has no hue and returns `0`. An LCH object's chroma is ignored: its lightness and hue are used as given. Out-of-range strings throw `color value out of range`. Pass them through `parseCSS(input, 'oklch')` first to resolve them.
 
 ```typescript
 getP3MaxChroma(input: string | LCH, precision?: number): number
@@ -18,13 +18,14 @@ import { getP3MaxChroma } from 'colorizr';
 
 getP3MaxChroma({ l: 0.63269, c: 0.25404, h: 19.90218 }); // 0.28643
 getP3MaxChroma('#00ff44'); // 0.30921
+getP3MaxChroma('#808080'); // 0
 ```
 
 <LiveExample client:load code="getP3MaxChroma('#00ff44')" />
 
 ## getP3MaxColor
 
-Get the OkLCH color string with the maximum P3 chroma for a given lightness and hue. Out-of-range strings throw `color value out of range`. Pass them through `parseCSS(input, 'oklch')` first to resolve them.
+Get the OkLCH color string with the maximum P3 chroma for a given lightness and hue. The input's alpha is kept. An achromatic color string (chroma below 0.0001) gives its OkLCH form with chroma 0: `getP3MaxColor('#808080')` → `'oklch(59.987% 0 none)'`. Out-of-range strings throw `color value out of range`. Pass them through `parseCSS(input, 'oklch')` first to resolve them.
 
 ```typescript
 getP3MaxColor(input: string | LCH): string
@@ -33,8 +34,9 @@ getP3MaxColor(input: string | LCH): string
 ```typescript
 import { getP3MaxColor } from 'colorizr';
 
-getP3MaxColor({ l: 0.63269, c: 0.25404, h: 19.90218 }); // 'oklch(0.63269 0.28643 19.902)'
-getP3MaxColor('#00ff44'); // 'oklch(0.86876 0.30921 144.66)'
+getP3MaxColor({ l: 0.63269, c: 0.25404, h: 19.90218 }); // 'oklch(63.269% 0.28643 19.902)'
+getP3MaxColor('#00ff44'); // 'oklch(86.876% 0.30921 144.66)'
+getP3MaxColor('#00ff4480'); // 'oklch(86.876% 0.30921 144.66 / 50%)'
 ```
 
 <LiveExample client:load code="getP3MaxColor('#00ff44')" />

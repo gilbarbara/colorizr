@@ -44,7 +44,7 @@ exports[`scale > basic functionality > should return properly with #ff0044 and {
   "700": "oklch(51.904% 0.23498 19.902)",
   "800": "oklch(41.903% 0.1897 19.902)",
   "900": "oklch(31.256% 0.1415 19.902)",
-  "950": "oklch(20% 0.09055 19.902)",
+  "950": "oklch(20% 0.09054 19.902)",
 }
 `;
 
@@ -154,9 +154,9 @@ exports[`scale > basic functionality > should return properly with oklab(70.622%
   "500": "oklab(63.484% 0.1374 0.14283)",
   "600": "oklab(55.287% 0.12205 0.12687)",
   "700": "oklab(46.811% 0.10334 0.10742)",
-  "800": "oklab(38.089% 0.08409 0.08741)",
-  "900": "oklab(29.145% 0.06434 0.06689)",
-  "950": "oklab(20% 0.04416 0.04591)",
+  "800": "oklab(38.089% 0.08408 0.0874)",
+  "900": "oklab(29.145% 0.06434 0.06688)",
+  "950": "oklab(20% 0.04415 0.04589)",
 }
 `;
 
@@ -172,7 +172,7 @@ exports[`scale > basic functionality > should return properly with oklab(70.622%
   "700": "oklab(51.904% 0.0687 0.07141)",
   "800": "oklab(41.903% 0.0687 0.07141)",
   "900": "oklab(31.256% 0.0687 0.07141)",
-  "950": "oklab(20% 0.04416 0.04591)",
+  "950": "oklab(20% 0.04415 0.04589)",
 }
 `;
 
@@ -188,7 +188,7 @@ exports[`scale > basic functionality > should return properly with oklab(70.622%
   "700": "oklab(51.904% 0.11458 0.11911)",
   "800": "oklab(41.903% 0.0925 0.09616)",
   "900": "oklab(31.256% 0.069 0.07173)",
-  "950": "oklab(20% 0.04416 0.04591)",
+  "950": "oklab(20% 0.04415 0.04589)",
 }
 `;
 
@@ -203,8 +203,8 @@ exports[`scale > basic functionality > should return properly with oklch(0.65 0.
   "600": "oklch(61.214% 0.28124 27.34)",
   "700": "oklch(51.904% 0.23847 27.34)",
   "800": "oklch(41.903% 0.19252 27.34)",
-  "900": "oklch(31.256% 0.14361 27.34)",
-  "950": "oklch(20% 0.0919 27.34)",
+  "900": "oklch(31.256% 0.1436 27.34)",
+  "950": "oklch(20% 0.09189 27.34)",
 }
 `;
 
@@ -236,7 +236,7 @@ exports[`scale > basic functionality > should return properly with oklch(47.642%
   "700": "oklch(51.904% 0.28979 274.94)",
   "800": "oklch(41.903% 0.26582 274.94)",
   "900": "oklch(31.256% 0.19828 274.94)",
-  "950": "oklch(20% 0.12688 274.94)",
+  "950": "oklch(20% 0.12687 274.94)",
 }
 `;
 
@@ -284,7 +284,7 @@ exports[`scale > chromaCurve option > should apply parabolic curve with chromaCu
   "700": "oklch(51.904% 0.28979 274.94)",
   "800": "oklch(41.903% 0.26583 274.94)",
   "900": "oklch(31.256% 0.19829 274.94)",
-  "950": "oklch(20% 0.12689 274.94)",
+  "950": "oklch(20% 0.12688 274.94)",
 }
 `;
 
@@ -300,7 +300,7 @@ exports[`scale > chromaCurve option > should interpolate with chromaCurve: 0.5 1
   "700": "oklch(51.904% 0.28979 274.94)",
   "800": "oklch(41.903% 0.26583 274.94)",
   "900": "oklch(31.256% 0.19829 274.94)",
-  "950": "oklch(20% 0.12689 274.94)",
+  "950": "oklch(20% 0.12688 274.94)",
 }
 `;
 
@@ -316,7 +316,7 @@ exports[`scale > chromaCurve option > should maintain constant chroma with chrom
   "700": "oklch(51.904% 0.28979 274.94)",
   "800": "oklch(41.903% 0.26583 274.94)",
   "900": "oklch(31.256% 0.19829 274.94)",
-  "950": "oklch(20% 0.12689 274.94)",
+  "950": "oklch(20% 0.12688 274.94)",
 }
 `;
 
@@ -352,7 +352,7 @@ exports[`scale > lock option > should lock at first key (50) 1`] = `
   "700": "oklch(36.807% 0.21095 292.72)",
   "800": "oklch(31.539% 0.18075 292.72)",
   "900": "oklch(25.93% 0.14861 292.72)",
-  "950": "oklch(20% 0.11463 292.72)",
+  "950": "oklch(20% 0.11462 292.72)",
 }
 `;
 
@@ -384,7 +384,7 @@ exports[`scale > lock option > should lock input color at step 500 1`] = `
   "700": "oklch(50.301% 0.21892 292.72)",
   "800": "oklch(41.711% 0.21892 292.72)",
   "900": "oklch(31.539% 0.18075 292.72)",
-  "950": "oklch(20% 0.11463 292.72)",
+  "950": "oklch(20% 0.11462 292.72)",
 }
 `;
 
@@ -394,7 +394,7 @@ exports[`scale > lock option > should work with different step counts 1`] = `
   "300": "oklch(79.549% 0.11292 274.94)",
   "500": "oklch(47.642% 0.29956 274.94)",
   "700": "oklch(37.869% 0.24024 274.94)",
-  "900": "oklch(20% 0.12689 274.94)",
+  "900": "oklch(20% 0.12688 274.94)",
 }
 `;
 
@@ -432,11 +432,11 @@ exports[`scale > mode option > should generate light mode by default 1`] = `
 
 exports[`scale > option interactions > should work with lock + mode: dark 1`] = `
 {
-  "100": "oklch(22.472% 0.14257 274.94)",
+  "100": "oklch(22.472% 0.14256 274.94)",
   "200": "oklch(26.993% 0.17124 274.94)",
   "300": "oklch(32.847% 0.20838 274.94)",
   "400": "oklch(39.779% 0.25235 274.94)",
-  "50": "oklch(20% 0.12689 274.94)",
+  "50": "oklch(20% 0.12688 274.94)",
   "500": "oklch(47.642% 0.29956 274.94)",
   "600": "oklch(52.057% 0.28874 274.94)",
   "700": "oklch(60.129% 0.23435 274.94)",
@@ -452,7 +452,7 @@ exports[`scale > option interactions > should work with lock + steps 1`] = `
   "300": "oklch(79.549% 0.11292 274.94)",
   "500": "oklch(47.642% 0.29956 274.94)",
   "700": "oklch(37.869% 0.24024 274.94)",
-  "900": "oklch(20% 0.12689 274.94)",
+  "900": "oklch(20% 0.12688 274.94)",
 }
 `;
 
@@ -484,7 +484,7 @@ exports[`scale > saturation option > should use max chroma with saturation: 100 
   "700": "oklch(51.904% 0.28979 274.94)",
   "800": "oklch(41.903% 0.26583 274.94)",
   "900": "oklch(31.256% 0.19829 274.94)",
-  "950": "oklch(20% 0.12689 274.94)",
+  "950": "oklch(20% 0.12688 274.94)",
 }
 `;
 

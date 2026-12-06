@@ -81,11 +81,16 @@ oklabToLinearP3(0.63, 0.26, 0.015); // [0.783..., 0.025..., 0.190...] (inside P3
 
 ### isInGamut
 
-Check whether a linear RGB color tuple is within the [0, 1] gamut, with a small tolerance (`GAMUT_EPSILON`).
+Check whether a linear RGB color tuple is within the [0, 1] gamut, with a small tolerance for floating-point error. Pass `epsilon: 0` to find the gamut boundary: near black, linear values are tiny, so any tolerance admits extra chroma.
 
 ```typescript
-isInGamut(color: ColorTuple): boolean
+isInGamut(color: ColorTuple, epsilon?: number): boolean
 ```
+
+| Parameter | Description | Type | Default |
+|-----------|-------------|------|---------|
+| color | Linear RGB channels | `ColorTuple` | |
+| epsilon | Tolerance on each side of the range | `number` | **`GAMUT_EPSILON`** (0.000001) |
 
 ```typescript
 import { oklabToLinearSRGB, isInGamut } from 'colorizr';
