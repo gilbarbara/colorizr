@@ -7,7 +7,7 @@ import LiveExample from '../../components/LiveExample';
 
 ## chroma
 
-Get the chroma (color intensity) of a color, calculated as `(max - min) / 255` from RGB channels.
+Get the chroma (color intensity) of a color, calculated as `(max - min) / 255` from RGB channels. Alpha is ignored: the color is measured as if opaque.
 
 ```typescript
 chroma(input: string): number
@@ -27,7 +27,7 @@ chroma('#bf4060'); // 0.498
 
 ## luminance
 
-Get the WCAG relative luminance of a color. Returns a value from 0 (black) to 1 (white).
+Get the WCAG relative luminance of a color. Returns a value from 0 (black) to 1 (white). Alpha is ignored: the color is measured as if opaque.
 
 ```typescript
 luminance(input: string): number

@@ -6,6 +6,7 @@ import { isPrecision, isString } from '~/modules/validators';
 
 /**
  * Get the brightness difference between 2 colors.
+ * Alpha is ignored: colors are measured as if opaque.
  *
  * @param left - The first color string.
  * @param right - The second color string.

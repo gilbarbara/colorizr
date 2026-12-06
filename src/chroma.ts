@@ -6,6 +6,7 @@ import { isString } from '~/modules/validators';
 
 /**
  * Get the chroma of a color.
+ * Alpha is ignored: the color is measured as if opaque.
  *
  * @param input - The input color string.
  * @returns The chroma value (0-1).

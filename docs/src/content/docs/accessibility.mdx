@@ -6,6 +6,10 @@ description: WCAG contrast, APCA, and readable color generation.
 import ContrastBadge from '../../components/ContrastBadge';
 import LiveExample from '../../components/LiveExample';
 
+:::note
+These functions ignore alpha: colors are measured as if opaque.
+:::
+
 ## apcaContrast
 
 Get the APCA (Accessible Perceptual Contrast Algorithm) contrast value between a background and foreground. APCA is being developed for WCAG 3.0 and provides more nuanced contrast assessment.
@@ -61,6 +65,8 @@ readableColor(backgroundColor: string, methodOrOptions?: ReadableColorMethod | R
 | lightColor | Light text color                                                   | `string` | **'#ffffff'** |
 | method     | Algorithm: `'yiq'`, `'wcag'`, `'contrast'`, `'oklab'`, or `'apca'` | `string` | **'yiq'**     |
 | threshold  | Threshold for threshold-based methods (yiq: 0-255, wcag/oklab: 0-1) | `number` |               |
+
+`yiq`, `wcag` and `oklab` return `darkColor` or `lightColor` as-is, so any string works, such as a CSS variable. `contrast` and `apca` measure them, so they must be valid colors.
 
 ```typescript
 import { readableColor } from 'colorizr';
