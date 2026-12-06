@@ -1,3 +1,4 @@
+import formatHex from '~/format-hex';
 import { MESSAGES } from '~/modules/constants';
 import { cssColors } from '~/modules/css-colors';
 import { invariant } from '~/modules/invariant';
@@ -15,8 +16,10 @@ export default function name(input: string): string {
   invariant(isString(input), MESSAGES.inputString);
 
   const { hex } = resolveColor(input);
+  // The map holds lowercase long hex; short or uppercase hex input is kept as written
+  const longHex = formatHex(hex).toLowerCase();
 
-  const [color] = Object.entries(cssColors).find(([, value]) => value === hex) || [];
+  const [color] = Object.entries(cssColors).find(([, value]) => value === longHex) || [];
 
   return color ?? hex;
 }
