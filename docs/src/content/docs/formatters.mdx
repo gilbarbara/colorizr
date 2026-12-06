@@ -19,7 +19,7 @@ formatCSS(input: HSL | LAB | LCH | RGB | HEX, formatOrOptions?: ColorType | Form
 | alpha     | Alpha value (0-1). Overrides the input's alpha | `number` | input's alpha |
 | format    | Output format     | `ColorType`         |         |
 | precision | Significant digits; values below 1 use decimal places. An integer of 1 or more. Throws otherwise | `number` | **5** |
-| separator | Value separator (rgb and hsl). With `', '`, alpha also follows a comma | `string` | **' '** |
+| separator | Value separator (rgb and hsl): whitespace, or a comma with optional whitespace. With a comma, alpha also follows a comma. Throws otherwise | `string` | **' '** |
 
 ```typescript
 import { formatCSS } from 'colorizr';

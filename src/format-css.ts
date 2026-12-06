@@ -39,7 +39,7 @@ export interface FormatCSSOptions {
    */
   precision?: number;
   /**
-   * The separator between the values.
+   * The separator between the values: whitespace, or a comma with optional whitespace.
    *
    * oklab and oklch always use space as a separator.
    * With a comma separator, alpha follows a comma (legacy syntax) instead of '/'.
@@ -121,6 +121,13 @@ export default function formatCSS<T extends ColorValue>(
   invariant(alpha === undefined || isNumberInRange(alpha, 0, 1), MESSAGES.alpha);
   // Significant digits: 0 rounds every channel away
   invariant(isPrecision(precision, 1), MESSAGES.precisionCSS);
+  // CSS separates values with whitespace, or with commas in the legacy syntax.
+  // Only CSS whitespace: JavaScript's \s also matches Unicode spaces such as U+00A0
+  invariant(
+    isString(baseSeparator, false) &&
+      /^(?:[ \t\n\r\f]+|[ \t\n\r\f]*,[ \t\n\r\f]*)$/.test(baseSeparator),
+    MESSAGES.separator,
+  );
 
   const inputAlpha = isHex(input) ? extractAlphaFromHex(input) : input.alpha;
   const normalizedAlpha = isNumber(alpha) ? alpha : inputAlpha;
