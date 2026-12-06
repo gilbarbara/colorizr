@@ -324,22 +324,6 @@ exports[`scale > lock option > should apply "chromaCurve" to locked position 1`]
 
 exports[`scale > lock option > should apply "saturation" to locked position 1`] = `"#38483b"`;
 
-exports[`scale > lock option > should ignore invalid lock value and warn 1`] = `
-{
-  "100": "#e7ecff",
-  "200": "#d4dcff",
-  "300": "#bbc8ff",
-  "400": "#9fafff",
-  "50": "#f2f5ff",
-  "500": "#8091ff",
-  "600": "#626bff",
-  "700": "#4b30ff",
-  "800": "#3800d8",
-  "900": "#230092",
-  "950": "#0e004d",
-}
-`;
-
 exports[`scale > lock option > should lock at first key (50) 1`] = `
 {
   "100": "oklch(59.28% 0.21892 292.72)",

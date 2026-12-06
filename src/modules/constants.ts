@@ -100,6 +100,8 @@ export const MESSAGES = {
   invalidRange: 'color value out of range',
   left: 'left is required and must be a string',
   lightnessRange: 'lightness must be a number between 0 and 1',
+  lock: 'lock must be one of the step keys',
+  mode: 'mode must be one of light, dark, reversed',
   options: 'invalid options',
   precision: 'precision must be an integer of 0 or more',
   precisionCSS: 'precision must be an integer of 1 or more',
@@ -109,6 +111,8 @@ export const MESSAGES = {
     'scheme must be one of analogous, complementary, rectangle, split, split-complementary, square, tetradic, triadic',
   right: 'right is required and must be a string',
   space: 'space must be one of hsl, oklab, oklch, rgb',
+  steps: 'steps must be a number',
+  variant: 'variant must be one of deep, neutral, pastel, subtle, vibrant',
   threshold: 'threshold must be a number between 0 and 255',
   thresholdNormalized: 'threshold must be a number between 0 and 1',
 } as const;

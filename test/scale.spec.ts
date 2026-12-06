@@ -66,9 +66,24 @@ describe('scale', () => {
 
       expect(keys).toHaveLength(8);
     });
+
+    it.each([NaN, '6', null])('should throw for steps %j', steps => {
+      // @ts-expect-error - invalid steps
+      expect(() => scale(violet.hex, { steps })).toThrow(MESSAGES.steps);
+    });
+  });
+
+  it.each(['hex', null, 5])('should throw for options %j', options => {
+    // @ts-expect-error - invalid options
+    expect(() => scale(violet.hex, options)).toThrow(MESSAGES.options);
   });
 
   describe('mode option', () => {
+    it.each(['drak', 'Light', ''])('should throw for mode %j', mode => {
+      // @ts-expect-error - invalid mode
+      expect(() => scale(violet.hex, { mode })).toThrow(MESSAGES.mode);
+    });
+
     it('should generate light mode by default', () => {
       const result = scale(violet.hex);
 
@@ -480,24 +495,29 @@ describe('scale', () => {
       expect(result).toMatchSnapshot();
     });
 
-    it('should ignore invalid lock value and warn', () => {
-      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const result = scale(violet.hex, { lock: 999 });
-
-      expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('lock: 999 is not valid for steps: 11'),
-      );
-      expect(result).toMatchSnapshot();
-      warnSpy.mockRestore();
+    it.each([
+      { lock: 999 },
+      { lock: 123 },
+      { lock: NaN },
+      { lock: '500' },
+      { lock: 150, steps: 11 },
+    ])('should throw for $lock', options => {
+      expect(() => scale(violet.hex, options as ScaleOptions)).toThrow(MESSAGES.lock);
     });
 
-    it('should ignore invalid variant value and warn', () => {
-      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    it('should list the valid step keys in the lock error', () => {
+      expect(() => scale(violet.hex, { lock: 999, steps: 5 })).toThrow(
+        'lock must be one of the step keys: 100, 300, 500, 700, 900',
+      );
+    });
 
-      scale(violet.hex, { variant: 'bogus' as ScaleOptions['variant'] });
-
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('variant: bogus is not valid'));
-      warnSpy.mockRestore();
+    it.each([
+      { variant: 'vibrnat' },
+      { variant: 'toString' },
+      { variant: 'Deep' },
+      { variant: 'bogus', saturation: 50 },
+    ])('should throw for $variant', options => {
+      expect(() => scale(violet.hex, options as ScaleOptions)).toThrow(MESSAGES.variant);
     });
 
     it('should work with different step counts', () => {
