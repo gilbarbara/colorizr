@@ -33,7 +33,7 @@ export interface FormatCSSOptions {
    */
   format?: ColorType;
   /**
-   * The number of digits of the output.
+   * Significant digits; values below 1 use decimal places. An integer of 1 or more.
    * @default 5
    */
   precision?: number;

@@ -33,6 +33,17 @@ lighten('oklch(0.63 0.25 19.9)', 10);
 lighten('red', 10);
 ```
 
+**Color strings**
+
+Every function that takes a CSS color string, such as `lighten`, `contrast`, `scale`, and `Colorizr`, reads hex, named colors, `rgb()`, `hsl()`, `oklab()`, and `oklch()`. It accepts any syntax for these with a single meaning, such as `rgb(255, 0 0)`, and throws `color value out of range` on out-of-range values, such as `rgb(300 0 0)`. The parsers differ:
+
+- [`isValidColor`](../validators/#isvalidcolor) checks that a string is valid CSS as written, for passing to other programs.
+- [`parseCSS`](../parsers/#parsecss) resolves out-of-range values as CSS does: clamped, with hue wrapped.
+- [`extractColorParts`](../parsers/#extractcolorparts) returns the channel values without clamping or wrapping them (`oklch(63% 0.29 17)` gives `l: 0.63`).
+- [`getColorType`](../parsers/#getcolortype) returns the color type. It checks the syntax, not the ranges.
+
+`formatCSS`, the hex utilities, and the converters take hex strings or color objects, not CSS strings.
+
 ## Class Instance
 
 Create an instance to chain operations on the same color:
