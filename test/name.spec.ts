@@ -4,6 +4,10 @@ import name from '~/name';
 describe('name', () => {
   it.each([
     { input: '#ccc', expected: '#ccc' },
+    { input: '#f00', expected: 'red' },
+    { input: '#F00', expected: 'red' },
+    { input: '#FFFFFF', expected: 'white' },
+    { input: '#0000', expected: 'transparent' },
     { input: '#ff0044', expected: '#ff0044' },
     { input: 'rgb(255, 0, 68)', expected: '#ff0044' },
     { input: 'hsl(344, 100, 50)', expected: '#ff0044' },
