@@ -30,6 +30,8 @@ interface GeneratePaletteOptions extends Required<
 /** Which end of a scale is lightest: `light` (low keys), `dark` (high keys), or `reversed` (the light scale with its keys mirrored). */
 export type ScaleMode = 'light' | 'dark' | 'reversed';
 
+const SCALE_MODES: readonly ScaleMode[] = ['light', 'dark', 'reversed'];
+
 /** Chroma presets for `scale`. */
 export type ScaleVariant = 'deep' | 'neutral' | 'pastel' | 'subtle' | 'vibrant';
 
@@ -208,7 +210,7 @@ export interface ScaleRange {
   low: number;
 }
 
-const chromaScale: Record<string, number> = {
+const chromaScale: Record<ScaleVariant, number> = {
   deep: 0.8,
   neutral: 0.5,
   pastel: 0.3,
@@ -483,15 +485,7 @@ function resolveBaseChroma(
     return (clamp(saturation, 0, 100) / 100) * getP3MaxChroma(lch);
   }
 
-  if (variant && chromaScale[variant]) {
-    return lch.c * chromaScale[variant];
-  }
-
-  if (variant) {
-    warn(`variant: ${variant} is not valid, ignoring`);
-  }
-
-  return lch.c;
+  return variant ? lch.c * chromaScale[variant] : lch.c;
 }
 
 /**
@@ -547,12 +541,13 @@ function warnIgnoredLockEndpoints(
  */
 export default function scale(input: string, options: ScaleOptions = {}): Record<number, string> {
   invariant(isString(input), MESSAGES.inputString);
+  invariant(isPlainObject(options), MESSAGES.options);
   const {
     chromaCurve = 0,
     format,
     hueShift = 0,
     lightnessCurve = 1.5,
-    lock: lockOption,
+    lock,
     maxLightness = 0.97,
     minLightness = 0.2,
     mode = 'light',
@@ -595,16 +590,15 @@ export default function scale(input: string, options: ScaleOptions = {}): Record
     'lightnessCurve values must be greater than 0.',
   );
 
+  invariant(stepsOption === undefined || isNumber(stepsOption), MESSAGES.steps);
+  invariant(SCALE_MODES.includes(mode), MESSAGES.mode);
+  // Checked even when saturation overrides it: a typo should not pass silently
+  invariant(variant === undefined || Object.keys(chromaScale).includes(variant), MESSAGES.variant);
+
   const steps = stepsOption !== undefined ? Math.round(stepsOption) : 11;
   const keys = getScaleStepKeys(steps);
 
-  // Validate lock option
-  let lock = lockOption;
-
-  if (lock !== undefined && (!isNumber(lock) || !keys.includes(lock))) {
-    warn(`lock: ${lock} is not valid for steps: ${steps}, ignoring`);
-    lock = undefined;
-  }
+  invariant(lock === undefined || keys.includes(lock), `${MESSAGES.lock}: ${keys.join(', ')}`);
 
   const parsed = resolveColor(input);
   const lch = parsed.oklch;
