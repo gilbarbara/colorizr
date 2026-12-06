@@ -56,6 +56,8 @@ function sRGBtoY(r: number, g: number, b: number): number {
  * - Positive values indicate dark text on light background
  * - Negative values indicate light text on dark background
  *
+ * Alpha is ignored: colors are measured as if opaque.
+ *
  * @param background - The background color string.
  * @param foreground - The foreground/text color string.
  * @returns Lc (Lightness contrast) value, roughly -108 to +106.

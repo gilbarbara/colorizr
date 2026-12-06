@@ -13,6 +13,7 @@ export const DELTA_E_JND = 0.02;
 /**
  * Calculate the perceptual color difference (Delta E OK) between two colors.
  * Uses Euclidean distance in OkLab space.
+ * Alpha is ignored: colors are measured as if opaque.
  *
  * @param left - The first color string.
  * @param right - The second color string.

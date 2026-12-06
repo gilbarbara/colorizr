@@ -13,11 +13,15 @@ export type ReadableColorMethod = 'apca' | 'contrast' | 'oklab' | 'wcag' | 'yiq'
 export interface ReadableColorOptions {
   /**
    * The dark color to return if the background is light.
+   * Returned as-is by `yiq`, `wcag` and `oklab`, so any string works, such as a CSS variable;
+   * `contrast` and `apca` measure it, so it must be a valid color.
    * @default '#000000'
    */
   darkColor?: string;
   /**
    * The light color to return if the background is dark.
+   * Returned as-is by `yiq`, `wcag` and `oklab`, so any string works, such as a CSS variable;
+   * `contrast` and `apca` measure it, so it must be a valid color.
    * @default '#ffffff'
    */
   lightColor?: string;
@@ -66,6 +70,8 @@ function pickByContrast(
  * - `contrast`: WCAG 2.x contrast ratio comparison
  * - `oklab`: OkLab perceptual lightness with threshold
  * - `apca`: APCA contrast comparison (WCAG 3.0 candidate)
+ *
+ * Alpha is ignored: the background is measured as if opaque.
  *
  * @param backgroundColor - The background color string.
  * @param methodOrOptions - Method or options object.

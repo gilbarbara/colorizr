@@ -7,6 +7,7 @@ import { isString } from '~/modules/validators';
 
 /**
  * Get the relative luminance of a color (WCAG definition).
+ * Alpha is ignored: the color is measured as if opaque.
  *
  * @param input - The input color string.
  * @returns The luminance value (0-1).

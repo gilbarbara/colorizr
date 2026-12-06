@@ -9,6 +9,7 @@ import { Analysis } from '~/types';
 
 /**
  * Check 2 colors for WCAG compliance.
+ * Alpha is ignored: colors are measured as if opaque.
  *
  * @param left - The first color string.
  * @param right - The second color string.
