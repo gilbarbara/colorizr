@@ -47,6 +47,11 @@ describe('mix', () => {
   });
 
   describe('hue modes', () => {
+    it.each(['bogus', 'Shorter', ''])('should throw for hue %j', hue => {
+      // @ts-expect-error - invalid hue
+      expect(() => mix('#f00', '#00f', 0.5, { hue })).toThrow(MESSAGES.hueMode);
+    });
+
     // Red hue ~29°, Blue hue ~265° in OkLCH (diff ~236° > 180°)
     // shorter: wraps backward through magenta → midpoint hue ~327°
     // longer: goes forward through green → midpoint hue ~147°
@@ -85,7 +90,22 @@ describe('mix', () => {
     });
   });
 
+  it.each([5, true, ['hex']])('should throw for options %j', options => {
+    // @ts-expect-error - invalid options
+    expect(() => mix('#f00', '#00f', 0.5, options)).toThrow(MESSAGES.options);
+  });
+
+  it('should treat null options as no options', () => {
+    // @ts-expect-error - null options
+    expect(mix('#f00', '#00f', 0.5, null)).toBe(mix('#f00', '#00f', 0.5));
+  });
+
   describe('interpolation spaces', () => {
+    it.each(['srgb', 'RGB', 'lab', ''])('should throw for space %j', space => {
+      // @ts-expect-error - invalid space
+      expect(() => mix('#f00', '#00f', 0.5, { space })).toThrow(MESSAGES.space);
+    });
+
     it('should default to oklch', () => {
       const result = mix('#ff0000', '#0000ff', 0.5);
       const explicit = mix('#ff0000', '#0000ff', 0.5, { space: 'oklch' });
@@ -130,6 +150,179 @@ describe('mix', () => {
 
     it('should preserve alpha from hex', () => {
       expect(mix('#ff000000', '#0000ffff', 0.5)).toBe('#ba00c280');
+    });
+  });
+
+  it.each([false, true])(
+    'should not overflow on opposite OkLab axes (premultiplied: %s)',
+    premultiplied => {
+      expect(
+        mix('oklab(50% 1e308 0 / 0.1)', 'oklab(50% -1e308 0 / 0.1)', 0.5, {
+          format: 'oklab',
+          premultiplied,
+          space: 'oklab',
+        }),
+      ).toBe('oklab(50% 0 0 / 10%)');
+    },
+  );
+
+  describe('precision', () => {
+    it.each(['hsl', 'oklab', 'oklch', 'rgb'] as const)(
+      'should not throw on bounded channels at any ratio in %s',
+      space => {
+        for (const color of ['#f00', '#fff', '#000', '#0f0', '#00f']) {
+          for (let step = 0; step <= 1000; step++) {
+            for (const premultiplied of [false, true]) {
+              expect(() => mix(color, color, step / 1000, { premultiplied, space })).not.toThrow();
+            }
+          }
+        }
+      },
+    );
+
+    it('should return a color mixed with itself unchanged', () => {
+      expect(
+        mix('hsl(0 100% 50%)', 'hsl(0 100% 50%)', 0.059, { format: 'hsl', space: 'hsl' }),
+      ).toBe('hsl(0 100% 50%)');
+    });
+
+    it('should keep the difference form precise away from the ends', () => {
+      // 255 + (0 - 255) * 0.9 is exactly 25.5; a weighted sum gives 25.499… and rounds to 25
+      expect(mix('#f00', '#000', 0.9, { format: 'rgb', space: 'rgb' })).toBe('rgb(26 0 0)');
+    });
+
+    it.each([0, 1])('should return the endpoint color exactly at ratio %s', ratio => {
+      const options = { format: 'oklch', premultiplied: true } as const;
+      const endpoint = 'oklch(50% 0.1 30 / 5e-324)';
+      const other = 'oklch(70% 0.2 200)';
+      const result =
+        ratio === 0 ? mix(endpoint, other, 0, options) : mix(other, endpoint, 1, options);
+
+      expect(result).toBe('oklch(50% 0.1 30 / 0%)');
+    });
+  });
+
+  describe('premultiplied', () => {
+    it('should match the CSS Color 5 color-mix() example', () => {
+      expect(
+        mix('rgb(100% 0% 0% / 0.7)', 'rgb(0% 100% 0% / 0.2)', 0.75, {
+          format: 'rgb',
+          premultiplied: true,
+          space: 'rgb',
+        }),
+      ).toBe('rgb(137 118 0 / 32.5%)');
+    });
+
+    it('should match the CSS Color 4 premultiplied interpolation example', () => {
+      expect(
+        mix('rgb(24% 12% 98% / 0.4)', 'rgb(62% 26% 64% / 0.6)', 0.5, {
+          format: 'rgb',
+          premultiplied: true,
+          space: 'rgb',
+        }),
+      ).toBe('rgb(119 52 198 / 50%)');
+    });
+
+    it.each(['hsl', 'oklab', 'oklch', 'rgb'] as const)(
+      'should add no color from transparent in %s',
+      space => {
+        expect(mix('#f00', 'transparent', 0.5, { premultiplied: true, space })).toBe('#ff000080');
+      },
+    );
+
+    it('should mix in transparent black without premultiplying', () => {
+      expect(mix('#f00', 'transparent', 0.5, { space: 'rgb' })).toBe('#80000080');
+    });
+
+    it('should keep the premultiplied values when the mixed alpha is 0', () => {
+      expect(mix('#ff000000', '#0000ff00', 0.5, { premultiplied: true, format: 'rgb' })).toBe(
+        'rgb(0 0 0 / 0%)',
+      );
+    });
+
+    it('should keep bounded channels in range', () => {
+      expect(
+        mix('hsl(0 100% 50% / 59%)', 'hsl(0 100% 50% / 59%)', 0.5, {
+          format: 'hsl',
+          premultiplied: true,
+          space: 'hsl',
+        }),
+      ).toBe('hsl(0 100% 50% / 59%)');
+    });
+
+    it('should decide a powerless hue from the unweighted chroma', () => {
+      const options = { format: 'oklch', premultiplied: true } as const;
+
+      expect(mix('oklch(50% 0.1 30 / 0.0001)', 'oklch(50% 0.1 150)', 0.5, options)).toBe(
+        'oklch(50% 0.1 90 / 50.01%)',
+      );
+      expect(
+        mix('hsl(30 50% 50% / 0.0001)', 'hsl(150 50% 50%)', 0.5, {
+          ...options,
+          format: 'hsl',
+          space: 'hsl',
+        }),
+      ).toBe('hsl(90 50% 50% / 50.01%)');
+    });
+
+    it.each(['5e-324', '1e-320'])('should keep the channels with alpha %s', alpha => {
+      expect(
+        mix(`oklch(50% 0.1 30 / ${alpha})`, `oklch(50% 0.1 30 / ${alpha})`, 0.5, {
+          format: 'oklch',
+          premultiplied: true,
+        }),
+      ).toBe('oklch(50% 0.1 30 / 0%)');
+    });
+
+    it('should keep the second color at ratio 1 with a tiny alpha', () => {
+      expect(
+        mix('rgb(255 0 0)', 'rgb(0 0 255 / 1e-17)', 1, {
+          format: 'rgb',
+          premultiplied: true,
+          space: 'rgb',
+        }),
+      ).toBe('rgb(0 0 255 / 0%)');
+    });
+
+    it('should not cancel channels at a ratio next to 1', () => {
+      expect(
+        mix('hsl(0 50% 50%)', 'hsl(0 50% 50% / 1e-17)', 0.9999999999999999, {
+          format: 'hsl',
+          premultiplied: true,
+          space: 'hsl',
+        }),
+      ).toBe('hsl(0 50% 50% / 0%)');
+    });
+
+    it('should not overflow on an OkLab axis at the float limit', () => {
+      expect(
+        mix(
+          'oklab(50% 1.7976931348623157e308 0)',
+          'oklab(50% 1.7976931348623157e308 0 / 0.5)',
+          0.999,
+          {
+            format: 'oklab',
+            premultiplied: true,
+            space: 'oklab',
+          },
+        ),
+      ).toBe('oklab(50% 1.7976931348623157e+308 0 / 50.05%)');
+    });
+
+    it('should not overflow with a tiny alpha', () => {
+      expect(
+        mix('rgb(255 0 0 / 1e-320)', 'rgb(255 0 0 / 1e-320)', 0.5, {
+          format: 'rgb',
+          premultiplied: true,
+          space: 'rgb',
+        }),
+      ).toBe('rgb(255 0 0 / 0%)');
+    });
+
+    it('should not change opaque mixes', () => {
+      expect(mix('#ff0044', '#0066ff', 0.5, { premultiplied: true })).toBe(
+        mix('#ff0044', '#0066ff'),
+      );
     });
   });
 

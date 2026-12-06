@@ -2,12 +2,14 @@ import formatCSS from '~/format-css';
 import { MESSAGES } from '~/modules/constants';
 import { invariant } from '~/modules/invariant';
 import { resolveColor } from '~/modules/parsed-color';
-import { isNumberInRange, isString } from '~/modules/validators';
+import { isNumberInRange, isPlainObject, isString } from '~/modules/validators';
 
 import { ColorModel, ColorModelKey, ColorType, HSL, LAB, LCH, RGB } from '~/types';
 
 /** How hue is interpolated between two colors (the CSS Color 4 hue interpolation methods). */
 export type HueMode = 'shorter' | 'longer' | 'increasing' | 'decreasing';
+
+const HUE_MODES: readonly HueMode[] = ['shorter', 'longer', 'increasing', 'decreasing'];
 
 /** Options for `mix`. */
 export interface MixOptions {
@@ -23,14 +25,41 @@ export interface MixOptions {
    */
   hue?: HueMode;
   /**
+   * Weight each color by its alpha while interpolating, as CSS `color-mix()` does,
+   * so a transparent color adds no color of its own.
+   * @default false
+   */
+  premultiplied?: boolean;
+  /**
    * Color space to interpolate in.
    * @default 'oklch'
    */
   space?: ColorModelKey;
 }
 
-function interpolateAlpha(a1: number, a2: number, ratio: number): number {
-  return a1 + (a2 - a1) * ratio;
+// Hue is an angle, not an amount, so CSS Color 4 leaves it out of premultiplication
+const PREMULTIPLIED_KEYS: Record<ColorModelKey, string[]> = {
+  hsl: ['s', 'l'],
+  oklab: ['l', 'a', 'b'],
+  oklch: ['l', 'c'],
+  rgb: ['r', 'g', 'b'],
+};
+
+function interpolate(start: number, end: number, ratio: number): number {
+  // The difference form can miss the end through cancellation (1 + (1e-17 - 1) is 0), so the ends are exact
+  if (ratio === 0) {
+    return start;
+  }
+
+  if (ratio === 1) {
+    return end;
+  }
+
+  const delta = end - start;
+
+  // `end - start` overflows for opposite values near the float limit (OkLab a/b are unbounded);
+  // the weighted sum stays finite. Otherwise the difference form is the more precise one.
+  return Number.isFinite(delta) ? start + delta * ratio : (1 - ratio) * start + ratio * end;
 }
 
 /**
@@ -97,36 +126,89 @@ function interpolateHue(
   return ((result % 360) + 360) % 360;
 }
 
-function mixInHSL(c1: HSL, c2: HSL, ratio: number, hueMode: HueMode) {
+function mapChannels<T extends ColorModel>(
+  color: T,
+  keys: string[],
+  fn: (value: number) => number,
+): T {
+  return Object.fromEntries(
+    Object.entries(color).map(([key, value]) => [key, keys.includes(key) ? fn(value) : value]),
+  ) as T;
+}
+
+// `ratio` positions the hue; `channelRatio` the other channels (they differ only when premultiplied)
+function mixInHSL(c1: HSL, c2: HSL, ratio: number, channelRatio: number, hueMode: HueMode) {
   return {
     h: interpolateHue(c1.h, c2.h, c1.s, c2.s, ratio, hueMode),
-    s: c1.s + (c2.s - c1.s) * ratio,
-    l: c1.l + (c2.l - c1.l) * ratio,
+    s: interpolate(c1.s, c2.s, channelRatio),
+    l: interpolate(c1.l, c2.l, channelRatio),
   };
 }
 
-function mixInOkLab(c1: LAB, c2: LAB, ratio: number) {
+function mixInOkLab(c1: LAB, c2: LAB, channelRatio: number) {
   return {
-    l: c1.l + (c2.l - c1.l) * ratio,
-    a: c1.a + (c2.a - c1.a) * ratio,
-    b: c1.b + (c2.b - c1.b) * ratio,
+    l: interpolate(c1.l, c2.l, channelRatio),
+    a: interpolate(c1.a, c2.a, channelRatio),
+    b: interpolate(c1.b, c2.b, channelRatio),
   };
 }
 
-function mixInOkLCH(c1: LCH, c2: LCH, ratio: number, hueMode: HueMode) {
+function mixInOkLCH(c1: LCH, c2: LCH, ratio: number, channelRatio: number, hueMode: HueMode) {
   return {
-    l: c1.l + (c2.l - c1.l) * ratio,
-    c: c1.c + (c2.c - c1.c) * ratio,
+    l: interpolate(c1.l, c2.l, channelRatio),
+    c: interpolate(c1.c, c2.c, channelRatio),
     h: interpolateHue(c1.h, c2.h, c1.c, c2.c, ratio, hueMode),
   };
 }
 
-function mixInRGB(c1: RGB, c2: RGB, ratio: number) {
+function mixInRGB(c1: RGB, c2: RGB, channelRatio: number) {
   return {
-    r: Math.round(c1.r + (c2.r - c1.r) * ratio),
-    g: Math.round(c1.g + (c2.g - c1.g) * ratio),
-    b: Math.round(c1.b + (c2.b - c1.b) * ratio),
+    r: interpolate(c1.r, c2.r, channelRatio),
+    g: interpolate(c1.g, c2.g, channelRatio),
+    b: interpolate(c1.b, c2.b, channelRatio),
   };
+}
+
+/**
+ * The ratio that interpolates the original channels to the premultiplied result.
+ * Premultiplied interpolation, ((1 - t)·α1·c1 + t·α2·c2) / ((1 - t)·α1 + t·α2), is plain interpolation
+ * at this ratio. Using it instead of multiplying and dividing the channels keeps every result between
+ * the two inputs, so nothing overflows, underflows or cancels.
+ *
+ * @returns The channel ratio, or undefined when both weights are 0: CSS then keeps the premultiplied values, 0.
+ */
+function premultipliedRatio(alpha1: number, alpha2: number, ratio: number): number | undefined {
+  // Equal alphas cancel out exactly, so an opaque mix is the same with or without premultiplication
+  if (alpha1 === alpha2) {
+    return alpha1 > 0 ? ratio : undefined;
+  }
+
+  // Relative to the larger alpha, so a subnormal alpha such as 5e-324 keeps a nonzero weight
+  const maxAlpha = Math.max(alpha1, alpha2);
+  const weight1 = (1 - ratio) * (alpha1 / maxAlpha);
+  const weight2 = ratio * (alpha2 / maxAlpha);
+  const total = weight1 + weight2;
+
+  return total > 0 ? weight2 / total : undefined;
+}
+
+// Bounded channel ranges, restored after interpolation (see clampChannels); OkLab a/b are unbounded
+const CHANNEL_LIMITS: Record<ColorModelKey, Record<string, [number, number]>> = {
+  hsl: { s: [0, 100], l: [0, 100] },
+  oklab: { l: [0, 1] },
+  oklch: { l: [0, 1], c: [0, Infinity] },
+  rgb: { r: [0, 255], g: [0, 255], b: [0, 255] },
+};
+
+function clampChannels<T extends ColorModel>(color: T, space: ColorModelKey): T {
+  const limits = CHANNEL_LIMITS[space];
+
+  return Object.fromEntries(
+    Object.entries(color).map(([key, value]) => [
+      key,
+      limits[key] ? Math.min(Math.max(value, limits[key][0]), limits[key][1]) : value,
+    ]),
+  ) as T;
 }
 
 /**
@@ -148,39 +230,61 @@ export default function mix(
   invariant(isString(color2), MESSAGES.inputString);
   invariant(isNumberInRange(ratio, 0, 1), MESSAGES.ratioRange);
 
-  const {
-    format,
-    hue = 'shorter',
-    space = 'oklch',
-  } = isString(formatOrOptions, false) ? { format: formatOrOptions } : (formatOrOptions ?? {});
+  const options = isString(formatOrOptions, false)
+    ? { format: formatOrOptions }
+    : (formatOrOptions ?? {});
+
+  invariant(isPlainObject(options), MESSAGES.options);
+
+  const { format, hue = 'shorter', premultiplied = false, space = 'oklch' } = options;
+
+  invariant(Object.keys(PREMULTIPLIED_KEYS).includes(space), MESSAGES.space);
+  invariant(HUE_MODES.includes(hue), MESSAGES.hueMode);
+
   const parsed1 = resolveColor(color1);
   const parsed2 = resolveColor(color2);
   const output = format ?? parsed1.type;
+  const alpha = interpolate(parsed1.alpha, parsed2.alpha, ratio);
+  const channelRatio = premultiplied
+    ? premultipliedRatio(parsed1.alpha, parsed2.alpha, ratio)
+    : ratio;
 
   let color: ColorModel;
 
   switch (space) {
     case 'hsl': {
-      color = mixInHSL(parsed1.hsl, parsed2.hsl, ratio, hue);
+      color = mixInHSL(parsed1.hsl, parsed2.hsl, ratio, channelRatio ?? ratio, hue);
       break;
     }
     case 'oklab': {
-      color = mixInOkLab(parsed1.oklab, parsed2.oklab, ratio);
+      color = mixInOkLab(parsed1.oklab, parsed2.oklab, channelRatio ?? ratio);
       break;
     }
     case 'rgb': {
-      color = mixInRGB(parsed1.rgb, parsed2.rgb, ratio);
+      color = mixInRGB(parsed1.rgb, parsed2.rgb, channelRatio ?? ratio);
       break;
     }
 
     case 'oklch':
     default: {
-      color = mixInOkLCH(parsed1.oklch, parsed2.oklch, ratio, hue);
+      color = mixInOkLCH(parsed1.oklch, parsed2.oklch, ratio, channelRatio ?? ratio, hue);
       break;
     }
   }
 
-  const alpha = interpolateAlpha(parsed1.alpha, parsed2.alpha, ratio);
+  if (channelRatio === undefined) {
+    color = mapChannels(color, PREMULTIPLIED_KEYS[space], () => 0);
+  }
+
+  // Float rounding in the interpolation can land a step past a bounded channel's limit
+  // (100.00000000000001), which formatCSS rejects
+  color = clampChannels(color, space);
+
+  if (space === 'rgb') {
+    const { r, g, b } = color as RGB;
+
+    color = { r: Math.round(r), g: Math.round(g), b: Math.round(b) };
+  }
 
   return formatCSS(color, { format: output, alpha: alpha < 1 ? alpha : undefined });
 }
