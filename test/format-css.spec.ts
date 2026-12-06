@@ -1,4 +1,5 @@
 import formatCSS, { FormatCSSOptions } from '~/format-css';
+import { MESSAGES } from '~/modules/constants';
 
 import { ColorValue } from '~/types';
 
@@ -129,6 +130,27 @@ describe('formatCSS', () => {
     // @ts-expect-error - invalid hex (no #)
     expect(() => formatCSS('f04')).toThrow('invalid input');
   });
+
+  it.each([
+    { separator: ' ', expected: 'rgb(255 0 0)' },
+    { separator: '  ', expected: 'rgb(255  0  0)' },
+    { separator: '\t', expected: 'rgb(255\t0\t0)' },
+    { separator: ',', expected: 'rgb(255,0,0)' },
+    { separator: ', ', expected: 'rgb(255, 0, 0)' },
+    { separator: ' , ', expected: 'rgb(255 , 0 , 0)' },
+  ])('should accept separator $separator', ({ separator, expected }) => {
+    expect(formatCSS({ r: 255, g: 0, b: 0 }, { format: 'rgb', separator })).toBe(expected);
+  });
+
+  it.each([';', '', '/', ',,', 'a', 5, '\u00a0', '\u2003', ',\u00a0'])(
+    'should throw for separator %j',
+    separator => {
+      expect(() =>
+        // @ts-expect-error - invalid separator
+        formatCSS({ r: 255, g: 0, b: 0 }, { format: 'rgb', separator }),
+      ).toThrow(MESSAGES.separator);
+    },
+  );
 
   it.each([0, -1, 1.5, NaN])('should throw with precision %s', precision => {
     expect(() => formatCSS({ r: 255, g: 0, b: 0 }, { precision })).toThrow(

@@ -112,6 +112,7 @@ export const MESSAGES = {
   scheme:
     'scheme must be one of analogous, complementary, rectangle, split, split-complementary, square, tetradic, triadic',
   right: 'right is required and must be a string',
+  separator: 'separator must be whitespace or a comma',
   space: 'space must be one of hsl, oklab, oklch, rgb',
   steps: 'steps must be a number',
   variant: 'variant must be one of deep, neutral, pastel, subtle, vibrant',
