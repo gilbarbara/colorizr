@@ -10,6 +10,9 @@ import {
   normalizeColorParts,
   parseColorString,
 } from '~/modules/color-string';
+import { MESSAGES } from '~/modules/constants';
+import { invariant } from '~/modules/invariant';
+import { isColorType } from '~/modules/validators';
 
 import {
   ColorModel,
@@ -122,6 +125,8 @@ function convertFromHex(value: HEX, output: ColorType): HEX | HSL | LAB | LCH | 
  * @returns The parsed color in the specified format.
  */
 export default function parseCSS<T extends ColorType>(input: string, format?: T): ColorReturn<T> {
+  invariant(format === undefined || isColorType(format), MESSAGES.format);
+
   const result = parseColorString(input);
 
   if ('hex' in result) {

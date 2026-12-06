@@ -83,6 +83,7 @@ export const MESSAGES = {
   amount: 'amount must be a number between 0 and 100',
   colorRequired: 'color is required',
   degreesRange: 'degrees must be a number between -360 and 360',
+  format: 'format must be one of hex, hsl, oklab, oklch, rgb',
   hueArgs: 'point, chroma and h are required',
   hueRange: 'hue must be a number between 0 and 360',
   input: 'input is required',

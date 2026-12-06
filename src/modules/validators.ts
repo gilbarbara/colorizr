@@ -1,9 +1,11 @@
 import { COLOR_KEYS } from '~/modules/constants';
 import { CSSColor, cssColors } from '~/modules/css-colors';
 
-import { ColorModel, ColorModelKey, HEX, HSL, LAB, LCH, RGB } from '~/types';
+import { ColorModel, ColorModelKey, ColorType, HEX, HSL, LAB, LCH, RGB } from '~/types';
 
 const hexRegex = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
+
+const COLOR_TYPES: readonly ColorType[] = ['hex', 'hsl', 'oklab', 'oklch', 'rgb'];
 
 /**
  * Check if an object has every channel key of a color model (alpha stays optional).
@@ -18,6 +20,13 @@ function hasChannels(input: Record<string, unknown>, model: ColorModelKey): bool
  */
 export function hasValidMatches(input: unknown): input is string[] {
   return Array.isArray(input) && input.length === 6;
+}
+
+/**
+ * Check if the input is an output color format (case-sensitive).
+ */
+export function isColorType(input: unknown): input is ColorType {
+  return COLOR_TYPES.includes(input as ColorType);
 }
 
 /**

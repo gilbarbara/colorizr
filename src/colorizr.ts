@@ -16,6 +16,7 @@ import { addAlpha } from '~/modules/alpha';
 import { MESSAGES } from '~/modules/constants';
 import { invariant } from '~/modules/invariant';
 import { resolveColor } from '~/modules/parsed-color';
+import { isColorType } from '~/modules/validators';
 import opacify from '~/opacify';
 import opacity from '~/opacity';
 import readableColor from '~/readable-color';
@@ -62,6 +63,7 @@ export default class Colorizr {
    */
   constructor(color: string | ColorModel, options: ColorizrOptions = {}) {
     invariant(!!color, MESSAGES.colorRequired);
+    invariant(options.format === undefined || isColorType(options.format), MESSAGES.format);
 
     const parsed = resolveColor(color);
 

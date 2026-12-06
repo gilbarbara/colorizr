@@ -1,4 +1,5 @@
 import {
+  isColorType,
   isHex,
   isHSL,
   isLAB,
@@ -11,6 +12,16 @@ import {
 } from '~/modules/validators';
 
 import { addOpacityToCssString, brightPink, green, violet, yellow } from '../__fixtures__';
+
+describe('isColorType', () => {
+  it.each(['hex', 'hsl', 'oklab', 'oklch', 'rgb'])('should accept %s', input => {
+    expect(isColorType(input)).toBe(true);
+  });
+
+  it.each(['HEX', 'Rgb', '', 'named', 'lab', undefined, null, 1])('should reject %j', input => {
+    expect(isColorType(input)).toBe(false);
+  });
+});
 
 describe('isHex', () => {
   it.each([
