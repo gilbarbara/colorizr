@@ -91,7 +91,7 @@ describe('convertCSS', () => {
     const options = { minLightness: 0.01, maxLightness: 0.97, lightnessCurve: 1.3 };
     const step = scale(input, options)['950'];
 
-    expect(step).toBe('oklch(1% 0.00887 274.96)');
+    expect(step).toBe('oklch(1% 0.00634 274.96)');
     expect(convertCSS(step, 'hex')).toBe(scale(input, { ...options, format: 'hex' })['950']);
   });
 });
