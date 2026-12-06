@@ -20,6 +20,7 @@ mix(color1: string, color2: string, ratio?: number, formatOrOptions?: ColorType 
 | ratio     | Interpolation ratio (0 = color1, 1 = color2) | `number`        | **0.5**       |
 | format    | Output format                                | `ColorType`     |               |
 | hue       | Hue interpolation mode                       | `HueMode`       | **'shorter'** |
+| premultiplied | Weight each color by its alpha, as CSS `color-mix()` does | `boolean` | **false** |
 | space     | Interpolation color space                    | `ColorModelKey` | **'oklch'**   |
 
 ### Basic Usage
@@ -60,6 +61,17 @@ mix('#ff0000', '#00ff00', 0.5, { hue: 'decreasing' }); // always decreases hue
 
 <LiveExample client:load code={"mix('#ff0000', '#00ff00', 0.5, { hue: 'shorter' })"} />
 
+### Premultiplied Alpha
+
+By default, each color's channels are mixed regardless of its alpha, so a transparent color still adds its own color. Set `premultiplied: true` to weight each color by its alpha, as CSS `color-mix()` does:
+
+```typescript
+mix('#ff0000', 'transparent', 0.5);                          // '#63000080' (darkened by transparent black)
+mix('#ff0000', 'transparent', 0.5, { premultiplied: true }); // '#ff000080'
+```
+
+Opaque colors mix the same either way.
+
 ### Type Definition
 
 ```typescript
@@ -67,5 +79,6 @@ interface MixOptions {
   format?: ColorType;
   space?: 'hsl' | 'oklab' | 'oklch' | 'rgb';
   hue?: 'shorter' | 'longer' | 'increasing' | 'decreasing';
+  premultiplied?: boolean;
 }
 ```

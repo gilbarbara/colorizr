@@ -85,6 +85,7 @@ export const MESSAGES = {
   degreesRange: 'degrees must be a number between -360 and 360',
   format: 'format must be one of hex, hsl, oklab, oklch, rgb',
   hueArgs: 'point, chroma and h are required',
+  hueMode: 'hue must be one of shorter, longer, increasing, decreasing',
   hueRange: 'hue must be a number between 0 and 360',
   input: 'input is required',
   inputHex: 'input is required and must be a hex',
@@ -107,6 +108,7 @@ export const MESSAGES = {
   scheme:
     'scheme must be one of analogous, complementary, rectangle, split, split-complementary, square, tetradic, triadic',
   right: 'right is required and must be a string',
+  space: 'space must be one of hsl, oklab, oklch, rgb',
   threshold: 'threshold must be a number between 0 and 255',
   thresholdNormalized: 'threshold must be a number between 0 and 1',
 } as const;
