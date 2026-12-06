@@ -104,6 +104,8 @@ export const MESSAGES = {
   precisionCSS: 'precision must be an integer of 1 or more',
   paletteSize: 'palette size must be at least 2',
   ratioRange: 'ratio must be a number between 0 and 1',
+  scheme:
+    'scheme must be one of analogous, complementary, rectangle, split, split-complementary, square, tetradic, triadic',
   right: 'right is required and must be a string',
   threshold: 'threshold must be a number between 0 and 255',
   thresholdNormalized: 'threshold must be a number between 0 and 1',
