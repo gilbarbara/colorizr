@@ -1,5 +1,6 @@
 /* eslint-disable sonarjs/no-redundant-assignments */
 import * as converters from '~/converters';
+import formatHex from '~/format-hex';
 import { addAlphaToHex, extractAlphaFromHex, removeAlphaFromHex } from '~/modules/alpha';
 import { MESSAGES, PRECISION } from '~/modules/constants';
 import { CSSColor, cssColors } from '~/modules/css-colors';
@@ -20,7 +21,7 @@ import {
   isValidColorModel,
 } from '~/modules/validators';
 
-import { ColorModel, ColorReturn, ColorType, ColorValue } from '~/types';
+import { ColorModel, ColorReturn, ColorType, ColorValue, HEX } from '~/types';
 
 /** Options for `formatCSS`. */
 export interface FormatCSSOptions {
@@ -171,7 +172,8 @@ export default function formatCSS<T extends ColorValue>(
       break;
     }
     default: {
-      const hex = getColorValue(input, 'hex');
+      // Hex input skips the parser, so it is expanded and lowercased here
+      const hex = formatHex(getColorValue(input, 'hex')).toLowerCase() as HEX;
 
       return normalizedAlpha === undefined
         ? removeAlphaFromHex(hex)

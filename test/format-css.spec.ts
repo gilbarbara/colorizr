@@ -18,7 +18,7 @@ describe('formatCSS', () => {
       expected: 'rgb(255, 0, 68, 90%)',
     },
     { input: '#f00', options: { alpha: 0.5 }, expected: '#ff000080' },
-    { input: '#f00', options: { alpha: 1 }, expected: '#f00' },
+    { input: '#f00', options: { alpha: 1 }, expected: '#ff0000' },
     { input: '#f008', options: undefined, expected: '#ff000088' },
     { input: '#ff000080', options: { alpha: 1 }, expected: '#ff0000' },
     { input: '#ff000080', options: { format: 'rgb' }, expected: 'rgb(255 0 0 / 50%)' },

@@ -326,7 +326,8 @@ export function parseColorString(input: string): ColorString {
     // #rgba becomes #rrggbbaa, so stripping and re-appending a 2-digit alpha keeps it valid
     return {
       type: 'hex',
-      hex: value.length === 5 ? formatHex(value) : value,
+      // One spelling for every hex output: expanded and lowercase
+      hex: formatHex(value).toLowerCase() as HEX,
       strictSyntax: cssTrimmed,
     };
   }

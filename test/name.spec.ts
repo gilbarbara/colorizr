@@ -3,7 +3,8 @@ import name from '~/name';
 
 describe('name', () => {
   it.each([
-    { input: '#ccc', expected: '#ccc' },
+    { input: '#ccc', expected: '#cccccc' },
+    { input: '#CCCCCC', expected: '#cccccc' },
     { input: '#f00', expected: 'red' },
     { input: '#F00', expected: 'red' },
     { input: '#FFFFFF', expected: 'white' },

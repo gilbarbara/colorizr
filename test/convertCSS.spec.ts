@@ -62,7 +62,8 @@ describe('convertCSS', () => {
   it('should keep the alpha of 4-digit hex', () => {
     expect(convertCSS('#f008', 'hex')).toBe('#ff000088');
     expect(convertCSS('#f008', 'rgb')).toBe('rgb(255 0 0 / 53.3%)');
-    expect(convertCSS('#f00', 'hex')).toBe('#f00');
+    expect(convertCSS('#f00', 'hex')).toBe('#ff0000');
+    expect(convertCSS('#F00', 'hex')).toBe('#ff0000');
   });
 
   it('should read alpha as written', () => {
