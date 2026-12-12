@@ -24,7 +24,8 @@ export function addAlpha<T extends ColorModel>(input: T, alpha?: number): T {
 }
 
 /**
- * Add an alpha value to a hex string.
+ * Add an alpha value to a hex string, replacing any alpha it has.
+ * An alpha that is opaque in hex (1, or rounding to `ff`) is left off.
  *
  * @param input - The hex color string.
  * @param alpha - A number between 0 and 1.
@@ -34,12 +35,15 @@ export function addAlphaToHex(input: string, alpha: number): HEX {
   invariant(isHex(input), MESSAGES.inputHex);
   invariant(isNumberInRange(alpha, 0, 1), MESSAGES.alpha);
 
-  if (alpha >= 1) {
+  const hexAlpha = convertAlphaToHex(alpha);
+
+  // `ff` is fully opaque: writing it would give one color two spellings
+  if (hexAlpha === 'ff') {
     return removeAlphaFromHex(input);
   }
 
   // #rgb must become #rrggbb, or a 2-digit alpha yields an invalid 5-digit hex
-  return `${formatHex(removeAlphaFromHex(input))}${convertAlphaToHex(alpha)}` as HEX;
+  return `${formatHex(removeAlphaFromHex(input))}${hexAlpha}` as HEX;
 }
 
 /**

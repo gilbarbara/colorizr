@@ -17,5 +17,5 @@ export default function oklab2hex(input: ConverterParameters<LAB>): HEX {
 
   const hex = rgb2hex(oklab2rgb(value));
 
-  return alpha !== undefined && alpha < 1 ? addAlphaToHex(hex, alpha) : hex;
+  return addAlphaToHex(hex, alpha ?? 1);
 }

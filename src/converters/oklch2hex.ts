@@ -17,5 +17,5 @@ export default function oklch2hex(input: ConverterParameters<LCH>): HEX {
 
   const hex = rgb2hex(oklch2rgb(value));
 
-  return alpha !== undefined && alpha < 1 ? addAlphaToHex(hex, alpha) : hex;
+  return addAlphaToHex(hex, alpha ?? 1);
 }

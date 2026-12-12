@@ -25,6 +25,9 @@ describe('addAlphaToHex', () => {
     { input: '#f00', alpha: 1, expected: '#f00' },
     { input: '#f00', alpha: 0.5, expected: '#ff000080' },
     { input: '#f008', alpha: 0.5, expected: '#ff000080' },
+    { input: '#ff0000', alpha: 0.999, expected: '#ff0000' },
+    { input: '#ff000080', alpha: 0.999, expected: '#ff0000' },
+    { input: '#ff0000', alpha: 0.998, expected: '#ff0000fe' },
   ])('should return $expected with $input and $alpha', ({ input, alpha, expected }) => {
     expect(addAlphaToHex(input, alpha)).toBe(expected);
   });

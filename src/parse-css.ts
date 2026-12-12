@@ -1,10 +1,5 @@
 import * as converters from '~/converters';
-import {
-  addAlpha,
-  convertAlphaToHex,
-  extractAlphaFromHex,
-  removeAlphaFromHex,
-} from '~/modules/alpha';
+import { addAlpha, addAlphaToHex, extractAlphaFromHex } from '~/modules/alpha';
 import {
   ExtractColorPartsReturn,
   normalizeColorParts,
@@ -92,9 +87,7 @@ function convertFromCSS(
   const colorTuple = Object.values(color) as ColorTuple;
 
   if (output === 'hex') {
-    const alphaPrefix = alpha !== undefined ? convertAlphaToHex(alpha) : '';
-
-    return `${toHexConverters[model](colorTuple)}${alphaPrefix}` as HEX;
+    return addAlphaToHex(toHexConverters[model](colorTuple), alpha ?? 1);
   }
 
   const converter = converterTables[output]?.[model];
@@ -110,7 +103,7 @@ function convertFromHex(value: HEX, output: ColorType): HEX | HSL | LAB | LCH | 
   const alpha = extractAlphaFromHex(value);
 
   if (output === 'hex') {
-    return `${removeAlphaFromHex(value)}${alpha !== 1 ? convertAlphaToHex(alpha) : ''}` as HEX;
+    return addAlphaToHex(value, alpha);
   }
 
   return addAlpha(fromHexConverters[output](value), alpha);

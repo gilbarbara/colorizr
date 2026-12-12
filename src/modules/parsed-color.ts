@@ -1,11 +1,6 @@
 import * as converters from '~/converters';
 import formatCSS, { FormatCSSOptions } from '~/format-css';
-import {
-  addAlphaToHex,
-  convertAlphaToHex,
-  extractAlphaFromHex,
-  removeAlphaFromHex,
-} from '~/modules/alpha';
+import { addAlphaToHex, extractAlphaFromHex, removeAlphaFromHex } from '~/modules/alpha';
 import { parseColorString } from '~/modules/color-string';
 import { MESSAGES } from '~/modules/constants';
 import { invariant } from '~/modules/invariant';
@@ -88,8 +83,7 @@ class ParsedColorImpl implements ParsedColor {
     this.alpha = alpha;
     this._sourceValue = value;
     // The source stays opaque for the hex → model converters; only the hex output carries alpha
-    this._cache[type] =
-      type === 'hex' && alpha < 1 ? (`${value}${convertAlphaToHex(alpha)}` as HEX) : value;
+    this._cache[type] = type === 'hex' ? addAlphaToHex(value as HEX, alpha) : value;
   }
 
   /** The color as hex. Alpha below 1 is appended. */
@@ -128,13 +122,7 @@ class ParsedColorImpl implements ParsedColor {
     const alpha = options?.alpha ?? (this.alpha < 1 ? this.alpha : undefined);
 
     if (format === 'hex') {
-      const hex = removeAlphaFromHex(this.hex);
-
-      if (alpha !== undefined && alpha < 1) {
-        return addAlphaToHex(hex, alpha);
-      }
-
-      return hex;
+      return addAlphaToHex(this.hex, alpha ?? 1);
     }
 
     return formatCSS(this[format], { ...options, format, alpha });
@@ -154,11 +142,7 @@ class ParsedColorImpl implements ParsedColor {
     } else if (target === 'hex') {
       const tuple = Object.values(this._sourceValue) as ColorTuple;
 
-      result = toHexConverters[this.type](tuple);
-
-      if (this.alpha < 1) {
-        result = `${result}${convertAlphaToHex(this.alpha)}` as HEX;
-      }
+      result = addAlphaToHex(toHexConverters[this.type](tuple) as HEX, this.alpha);
     } else {
       const converter = modelConverters[target]?.[this.type];
 

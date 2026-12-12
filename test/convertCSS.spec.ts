@@ -66,6 +66,12 @@ describe('convertCSS', () => {
     expect(convertCSS('#F00', 'hex')).toBe('#ff0000');
   });
 
+  it('should leave off an alpha that rounds to ff in hex', () => {
+    expect(convertCSS('rgb(255 0 0 / 0.999)', 'hex')).toBe('#ff0000');
+    expect(convertCSS('rgb(255 0 0 / 0.998)', 'hex')).toBe('#ff0000fe');
+    expect(convertCSS('rgb(255 0 0 / 0.999)', 'rgb')).toBe('rgb(255 0 0 / 99.9%)');
+  });
+
   it('should read alpha as written', () => {
     expect(convertCSS('rgb(255 0 0 / 1%)', 'hex')).toBe('#ff000003');
     expect(convertCSS('rgb(255 0 0 / 50%)', 'hex')).toBe('#ff000080');
