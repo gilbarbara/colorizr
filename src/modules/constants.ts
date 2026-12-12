@@ -81,7 +81,7 @@ export const MESSAGES = {
   alpha: 'alpha must be a number between 0 and 1',
   alphaAdjustment: 'alpha must be a number between -1 and 1',
   amount: 'amount must be a number between 0 and 100',
-  colorRequired: 'color is required',
+  colorRequired: 'color is required and must be a string or a color object',
   degreesRange: 'degrees must be a number between -360 and 360',
   format: 'format must be one of hex, hsl, oklab, oklch, rgb',
   hueArgs: 'point, chroma and h are required',

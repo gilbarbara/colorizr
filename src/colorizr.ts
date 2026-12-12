@@ -16,7 +16,7 @@ import { addAlpha } from '~/modules/alpha';
 import { MESSAGES } from '~/modules/constants';
 import { invariant } from '~/modules/invariant';
 import { resolveColor } from '~/modules/parsed-color';
-import { isColorType } from '~/modules/validators';
+import { isColorType, isPlainObject, isString } from '~/modules/validators';
 import opacify from '~/opacify';
 import opacity from '~/opacity';
 import readableColor from '~/readable-color';
@@ -61,9 +61,14 @@ export default class Colorizr {
    * @param color - A CSS color string or a color object (HSL, RGB, OkLab, or OkLCH).
    * @param options - Output format; defaults to the input's format.
    */
-  constructor(color: string | ColorModel, options: ColorizrOptions = {}) {
-    invariant(!!color, MESSAGES.colorRequired);
-    invariant(options.format === undefined || isColorType(options.format), MESSAGES.format);
+  constructor(color: string | ColorModel, options?: ColorizrOptions) {
+    invariant(isString(color) || isPlainObject(color), MESSAGES.colorRequired);
+    // null means no options, like the other functions
+    invariant(options == null || isPlainObject(options), MESSAGES.options);
+
+    const format = options?.format;
+
+    invariant(format === undefined || isColorType(format), MESSAGES.format);
 
     const parsed = resolveColor(color);
 
@@ -74,7 +79,7 @@ export default class Colorizr {
     this.rgb = addAlpha(parsed.rgb, parsed.alpha);
 
     this.alpha = parsed.alpha;
-    this.type = options.format ?? parsed.type;
+    this.type = format ?? parsed.type;
   }
 
   /**

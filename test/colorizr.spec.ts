@@ -370,6 +370,24 @@ describe('Colorizr with invalid input', () => {
     }).toThrow();
   });
 
+  it.each(['', '   ', null, undefined, 0, 5, true, ['#f00']])(
+    'should throw for color %j',
+    color => {
+      // @ts-expect-error - invalid color
+      expect(() => new Colorizr(color)).toThrow(MESSAGES.colorRequired);
+    },
+  );
+
+  it.each([5, true, ['hsl']])('should throw for options %j', options => {
+    // @ts-expect-error - invalid options
+    expect(() => new Colorizr('#f00', options)).toThrow(MESSAGES.options);
+  });
+
+  it('should treat null options as no options', () => {
+    // @ts-expect-error - null options
+    expect(new Colorizr('#f00', null).css).toBe(new Colorizr('#f00').css);
+  });
+
   it('should throw invalid input for an object that fails its type guard', () => {
     expect(() => new Colorizr({ l: 50, a: 0, b: 0 })).toThrow(MESSAGES.invalid);
     // @ts-expect-error - missing channels
