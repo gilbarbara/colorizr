@@ -1,7 +1,7 @@
 import * as converters from '~/converters';
 import formatCSS, { FormatCSSOptions } from '~/format-css';
 import { addAlphaToHex, extractAlphaFromHex, removeAlphaFromHex } from '~/modules/alpha';
-import { parseColorString } from '~/modules/color-string';
+import { ColorString, normalizeColorParts, parseColorString } from '~/modules/color-string';
 import { MESSAGES } from '~/modules/constants';
 import { invariant } from '~/modules/invariant';
 import { clamp } from '~/modules/utils';
@@ -163,6 +163,30 @@ class ParsedColorImpl implements ParsedColor {
 }
 
 /**
+ * Build a `ParsedColor` from a parsed color string.
+ * Out-of-range values throw `MESSAGES.invalidRange`, unless `resolve` is set:
+ * then they are resolved as CSS does (clamped, hue wrapped), which is what `parseCSS` needs.
+ *
+ * @param result - The output of `parseColorString`.
+ * @param resolve - Resolve out-of-range values instead of throwing.
+ * @returns The parsed color.
+ */
+export function fromColorString(result: ColorString, resolve = false): ParsedColor {
+  if ('hex' in result) {
+    const alpha = extractAlphaFromHex(result.hex);
+    const hex = removeAlphaFromHex(result.hex);
+
+    return new ParsedColorImpl('hex', hex, alpha);
+  }
+
+  invariant(resolve || result.inRange, MESSAGES.invalidRange);
+
+  const { alpha, model, ...color } = resolve ? normalizeColorParts(result.parts) : result.parts;
+
+  return new ParsedColorImpl(model, color as unknown as HSL | LAB | LCH | RGB, alpha ?? 1);
+}
+
+/**
  * Check if the input is a color already resolved by `resolveColor`.
  */
 export function isParsedColor(input: unknown): input is ParsedColor {
@@ -216,18 +240,5 @@ export function resolveColor(input: ColorInput): ParsedColor {
     throw new Error(MESSAGES.invalid);
   }
 
-  const result = parseColorString(input);
-
-  if ('hex' in result) {
-    const alpha = extractAlphaFromHex(result.hex);
-    const hex = removeAlphaFromHex(result.hex);
-
-    return new ParsedColorImpl('hex', hex, alpha);
-  }
-
-  invariant(result.inRange, MESSAGES.invalidRange);
-
-  const { alpha, model, ...color } = result.parts;
-
-  return new ParsedColorImpl(model, color as unknown as HSL | LAB | LCH | RGB, alpha ?? 1);
+  return fromColorString(parseColorString(input));
 }
