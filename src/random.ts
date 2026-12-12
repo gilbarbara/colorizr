@@ -1,5 +1,8 @@
 import formatCSS from '~/format-css';
+import { MESSAGES } from '~/modules/constants';
+import { invariant } from '~/modules/invariant';
 import { clamp } from '~/modules/utils';
+import { isNumber, isPlainObject, isString } from '~/modules/validators';
 
 import { ColorType } from '~/types';
 
@@ -43,6 +46,15 @@ export interface RandomOptions {
   minSaturation?: number;
 }
 
+const RANGE_KEYS = [
+  'maxHue',
+  'maxLightness',
+  'maxSaturation',
+  'minHue',
+  'minLightness',
+  'minSaturation',
+] as const;
+
 /**
  * Generate a random number within a range.
  * Supports wrap-around for hue values (when min > max).
@@ -62,11 +74,19 @@ function randomInRange(min: number, max: number, wrapAt?: number): number {
 /**
  * Generate a random color.
  *
- * @param options - Options to constrain the random color generation.
+ * @param formatOrOptions - Output format or options to constrain the random color generation.
  * @returns The random color string.
  */
-export default function random(options: RandomOptions = {}): string {
-  const { format = 'hex' } = options;
+export default function random(formatOrOptions?: ColorType | RandomOptions): string {
+  const options: RandomOptions = isString(formatOrOptions, false)
+    ? { format: formatOrOptions }
+    : (formatOrOptions ?? {});
+
+  invariant(isPlainObject(options), MESSAGES.options);
+
+  for (const key of RANGE_KEYS) {
+    invariant(options[key] === undefined || isNumber(options[key]), `${key} must be a number`);
+  }
 
   const minHue = clamp(options.minHue ?? 0, 0, 360);
   const maxHue = clamp(options.maxHue ?? 360, 0, 360);
@@ -84,5 +104,5 @@ export default function random(options: RandomOptions = {}): string {
     l: randomInRange(Math.min(minLightness, maxLightness), Math.max(minLightness, maxLightness)),
   };
 
-  return formatCSS(hsl, { format });
+  return formatCSS(hsl, { format: options.format ?? 'hex' });
 }

@@ -5,21 +5,21 @@ description: Generate random colors with optional constraints.
 
 import LiveExample from '../../../components/LiveExample';
 
-Generate a random color, optionally constrained to specific hue, saturation, or lightness ranges.
+Generate a random color, optionally constrained to specific hue, saturation, or lightness ranges. Range values must be numbers; values outside a range are clamped to it.
 
 ```typescript
-random(options?: RandomOptions): string
+random(formatOrOptions?: ColorType | RandomOptions): string
 ```
 
 | Parameter     | Description                | Type        | Default   |
 |---------------|----------------------------|-------------|-----------|
 | format        | Output format              | `ColorType` | **'hex'** |
 | maxHue        | Maximum hue (0-360)        | `number`    | **360**   |
-| maxLightness  | Maximum lightness (0-100)  | `number`    | **100**   |
+| maxLightness  | Maximum lightness (0-100)  | `number`    | **90**    |
 | maxSaturation | Maximum saturation (0-100) | `number`    | **100**   |
 | minHue        | Minimum hue (0-360)        | `number`    | **0**     |
-| minLightness  | Minimum lightness (0-100)  | `number`    | **0**     |
-| minSaturation | Minimum saturation (0-100) | `number`    | **0**     |
+| minLightness  | Minimum lightness (0-100)  | `number`    | **10**    |
+| minSaturation | Minimum saturation (0-100) | `number`    | **10**    |
 
 ## Basic Usage
 
@@ -28,6 +28,7 @@ import { random } from 'colorizr';
 
 random();              // '#a3f29c'
 random({ format: 'hsl' }); // 'hsl(142 78% 62%)'
+random('hsl');             // shorthand for { format: 'hsl' }
 ```
 
 <LiveExample client:load code="random()" />
