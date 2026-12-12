@@ -15,6 +15,7 @@ import {
   isNamedColor,
   isNumber,
   isNumberInRange,
+  isPlainObject,
   isPrecision,
   isRGB,
   isString,
@@ -108,12 +109,13 @@ export default function formatCSS<T extends ColorValue>(
 ): string {
   invariant(isHex(input) || isValidColorModel(input), MESSAGES.invalid);
 
-  const {
-    alpha,
-    format,
-    precision = PRECISION,
-    separator: baseSeparator = ' ',
-  } = isString(formatOrOptions, false) ? { format: formatOrOptions } : (formatOrOptions ?? {});
+  const options = isString(formatOrOptions, false)
+    ? { format: formatOrOptions }
+    : (formatOrOptions ?? {});
+
+  invariant(isPlainObject(options), MESSAGES.options);
+
+  const { alpha, format, precision = PRECISION, separator: baseSeparator = ' ' } = options;
 
   invariant(format === undefined || isColorType(format), MESSAGES.format);
 
