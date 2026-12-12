@@ -102,6 +102,23 @@ describe('readableColor', () => {
     });
   });
 
+  it.each(['bogus', 'WCAG', ''])('should throw for method %j', method => {
+    // @ts-expect-error - invalid method
+    expect(() => readableColor('#777', method)).toThrow(MESSAGES.method);
+    // @ts-expect-error - invalid method
+    expect(() => readableColor('#777', { method })).toThrow(MESSAGES.method);
+  });
+
+  it.each([5, true, ['wcag']])('should throw for options %j', options => {
+    // @ts-expect-error - invalid options
+    expect(() => readableColor('#777', options)).toThrow(MESSAGES.options);
+  });
+
+  it('should treat null options as no options', () => {
+    // @ts-expect-error - null options
+    expect(readableColor('#777', null)).toBe(readableColor('#777'));
+  });
+
   describe('string shorthand', () => {
     it('should accept method as string', () => {
       expect(readableColor('#ffffff', 'apca')).toBe('#000000');

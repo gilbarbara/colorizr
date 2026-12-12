@@ -4,10 +4,12 @@ import luminance from '~/luminance';
 import { MESSAGES } from '~/modules/constants';
 import { invariant } from '~/modules/invariant';
 import { resolveColor } from '~/modules/parsed-color';
-import { isString } from '~/modules/validators';
+import { isPlainObject, isString } from '~/modules/validators';
 
 /** The method `readableColor` uses to decide between the light and dark color. */
 export type ReadableColorMethod = 'apca' | 'contrast' | 'oklab' | 'wcag' | 'yiq';
+
+const METHODS: readonly ReadableColorMethod[] = ['apca', 'contrast', 'oklab', 'wcag', 'yiq'];
 
 /** Options for `readableColor`. */
 export interface ReadableColorOptions {
@@ -82,14 +84,16 @@ export default function readableColor(
   backgroundColor: string,
   methodOrOptions?: ReadableColorMethod | ReadableColorOptions,
 ): string {
-  const {
-    darkColor = '#000000',
-    lightColor = '#ffffff',
-    method = 'yiq',
-    threshold,
-  } = isString(methodOrOptions, false) ? { method: methodOrOptions } : (methodOrOptions ?? {});
+  const options = isString(methodOrOptions, false)
+    ? { method: methodOrOptions }
+    : (methodOrOptions ?? {});
+
+  invariant(isPlainObject(options), MESSAGES.options);
+
+  const { darkColor = '#000000', lightColor = '#ffffff', method = 'yiq', threshold } = options;
 
   invariant(isString(backgroundColor), MESSAGES.inputString);
+  invariant(METHODS.includes(method), MESSAGES.method);
 
   const parsed = resolveColor(backgroundColor);
   const bgCSS = parsed.toCSS();
@@ -129,15 +133,14 @@ export default function readableColor(
 
       return l >= oklabThreshold ? darkColor : lightColor;
     }
-    case 'apca': {
+
+    // The method is checked above, so the last case can take the default
+    case 'apca':
+    default: {
       const darkContrast = Math.abs(apcaContrast(bgCSS, darkColor));
       const lightContrast = Math.abs(apcaContrast(bgCSS, lightColor));
 
       return pickByContrast(darkContrast, lightContrast, darkColor, lightColor);
-    }
-    /* v8 ignore next 3 -- @preserve */
-    default: {
-      throw new Error(`Unknown method: ${method}`);
     }
   }
 }
