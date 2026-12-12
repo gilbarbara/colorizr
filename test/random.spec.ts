@@ -1,3 +1,4 @@
+import { MESSAGES } from '~/modules/constants';
 import parseCSS from '~/parse-css';
 import random from '~/random';
 
@@ -10,6 +11,34 @@ describe('random', () => {
       const color = random({ format: type });
 
       expect(color).toBeDefined();
+    },
+  );
+
+  it('should accept a format string', () => {
+    expect(random('hsl')).toMatch(/^hsl\(/);
+    expect(random('oklch')).toMatch(/^oklch\(/);
+  });
+
+  it('should treat null as no options', () => {
+    // @ts-expect-error - null options
+    expect(random(null)).toMatch(/^#[\da-f]{6}$/);
+  });
+
+  it.each([5, true, ['hsl']])('should throw for options %j', options => {
+    // @ts-expect-error - invalid options
+    expect(() => random(options)).toThrow(MESSAGES.options);
+  });
+
+  it('should throw for an invalid format string', () => {
+    // @ts-expect-error - invalid format
+    expect(() => random('bogus')).toThrow(MESSAGES.format);
+  });
+
+  it.each(['maxHue', 'maxLightness', 'maxSaturation', 'minHue', 'minLightness', 'minSaturation'])(
+    'should throw when %s is not a number',
+    key => {
+      expect(() => random({ [key]: NaN })).toThrow(`${key} must be a number`);
+      expect(() => random({ [key]: '50' as unknown as number })).toThrow(`${key} must be a number`);
     },
   );
 
