@@ -152,6 +152,16 @@ describe('formatCSS', () => {
     },
   );
 
+  it.each([5, true, ['rgb']])('should throw for options %j', options => {
+    // @ts-expect-error - invalid options
+    expect(() => formatCSS({ r: 255, g: 0, b: 0 }, options)).toThrow(MESSAGES.options);
+  });
+
+  it('should treat null options as no options', () => {
+    // @ts-expect-error - null options
+    expect(formatCSS({ r: 255, g: 0, b: 0 }, null)).toBe('rgb(255 0 0)');
+  });
+
   it.each([0, -1, 1.5, NaN])('should throw with precision %s', precision => {
     expect(() => formatCSS({ r: 255, g: 0, b: 0 }, { precision })).toThrow(
       'precision must be an integer of 1 or more',
