@@ -102,6 +102,7 @@ export const MESSAGES = {
   lightnessPercent: 'lightness must be a number between 0 and 100',
   lightnessRange: 'lightness must be a number between 0 and 1',
   lock: 'lock must be one of the step keys',
+  method: 'method must be one of apca, contrast, oklab, wcag, yiq',
   mode: 'mode must be one of light, dark, reversed',
   options: 'invalid options',
   precision: 'precision must be an integer of 0 or more',
