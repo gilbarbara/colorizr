@@ -17,5 +17,5 @@ export default function rgb2hex(input: ConverterParameters<RGB>): HEX {
     .map(d => `0${Math.round(d).toString(16)}`.slice(-2))
     .join('')}`;
 
-  return alpha !== undefined && alpha < 1 ? addAlphaToHex(hex, alpha) : hex;
+  return addAlphaToHex(hex, alpha ?? 1);
 }

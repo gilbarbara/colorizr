@@ -17,5 +17,5 @@ export default function hsl2hex(input: ConverterParameters<HSL>): HEX {
 
   const hex = rgb2hex(hsl2rgb(value));
 
-  return alpha !== undefined && alpha < 1 ? addAlphaToHex(hex, alpha) : hex;
+  return addAlphaToHex(hex, alpha ?? 1);
 }
