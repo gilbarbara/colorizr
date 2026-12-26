@@ -536,12 +536,15 @@ function warnIgnoredLockEndpoints(
  * multiple modes, scales, and variants for flexibility.
  *
  * @param input - The base color string.
- * @param options - Scale generation options.
+ * @param scaleOptions - Scale generation options.
  * @returns A record of step keys to color strings.
  */
-export default function scale(input: string, options: ScaleOptions = {}): Record<number, string> {
+export default function scale(input: string, scaleOptions?: ScaleOptions): Record<number, string> {
   invariant(isString(input), MESSAGES.inputString);
+  const options = scaleOptions ?? {};
+
   invariant(isPlainObject(options), MESSAGES.options);
+
   const {
     chromaCurve = 0,
     format,

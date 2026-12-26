@@ -73,9 +73,14 @@ describe('scale', () => {
     });
   });
 
-  it.each(['hex', null, 5])('should throw for options %j', options => {
+  it.each(['hex', 5, []])('should throw for options %j', options => {
     // @ts-expect-error - invalid options
     expect(() => scale(violet.hex, options)).toThrow(MESSAGES.options);
+  });
+
+  it('should treat null options as no options', () => {
+    // @ts-expect-error - null options
+    expect(scale(violet.hex, null)).toEqual(scale(violet.hex));
   });
 
   describe('mode option', () => {
